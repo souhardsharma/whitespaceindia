@@ -1,116 +1,133 @@
 {
- "generated_at": "2026-11-30T06:23:23.772866+00:00",
+ "generated_at": "2026-12-02T06:18:50.741033+00:00",
  "purpose": "Tests the district the instrument reports against the district named in the regulator's signed clearance letter - a different document, not the applicant's own form. Corroborates or refutes the single source the whole profile depends on.",
- "sampled": 112,
+ "sampled": 148,
  "requested": 150,
  "stopped_early": true,
- "seconds": 1201.6,
+ "seconds": 1199.8,
  "outcomes": {
-  "agree": 56,
-  "disagree": 6,
-  "no-district-in-letter": 16,
-  "no-location-text": 1,
-  "download-failed": 33,
+  "agree": 97,
+  "disagree": 7,
+  "no-district-in-letter": 24,
+  "no-location-text": 0,
+  "download-failed": 20,
   "unreadable": 0,
   "no-text-layer": 0
  },
  "download_failures": {
-  "transport": 33
+  "transport": 20
  },
- "comparable": 62,
- "agreement_rate_pct": 90.32,
+ "comparable": 104,
+ "agreement_rate_pct": 93.27,
  "agreement_by_resolution_method": {
   "v": {
-   "agree": 44,
-   "comparable": 48,
-   "sampled": 91,
-   "rate_pct": 91.67
+   "agree": 75,
+   "comparable": 79,
+   "sampled": 114,
+   "rate_pct": 94.94
   },
   "s": {
-   "agree": 10,
-   "comparable": 11,
-   "sampled": 15,
-   "rate_pct": 90.91
+   "agree": 19,
+   "comparable": 20,
+   "sampled": 27,
+   "rate_pct": 95.0
   },
   "a": {
-   "agree": 1,
-   "comparable": 1,
-   "sampled": 1,
-   "rate_pct": 100.0
-  },
-  "c": {
-   "agree": 0,
-   "comparable": 1,
-   "sampled": 4,
-   "rate_pct": 0.0
+   "agree": 2,
+   "comparable": 3,
+   "sampled": 3,
+   "rate_pct": 66.67
   },
   "t": {
    "agree": 1,
-   "comparable": 1,
+   "comparable": 2,
+   "sampled": 2,
+   "rate_pct": 50.0
+  },
+  "c": {
+   "agree": 0,
+   "comparable": 0,
    "sampled": 1,
-   "rate_pct": 100.0
+   "rate_pct": null
+  },
+  "d": {
+   "agree": 0,
+   "comparable": 0,
+   "sampled": 1,
+   "rate_pct": null
   }
  },
  "disagreements": [
   {
-   "proposalNo": "SIA/RJ/MIN/480576/2025",
-   "state": "RAJASTHAN",
-   "claimed": 126,
+   "proposalNo": "IA/KA/IND2/574981/2026",
+   "state": "KARNATAKA",
+   "claimed": 572,
    "foundInLetter": [
-    125
+    584
    ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/_ECO_MINERALS/246/75678603/V_0_SIA_RJ_MIN_480576_2025_75678604_-signed.pdf"
+   "method": "a",
+   "certificate": "https://parivesh.nic.in/certificates/_GAIL_INDIA_LIMITED/5/1223627525/V_1_IA_KA_IND2_574981_2026_1223627526_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/AS/MIN/549835/2025",
+   "proposalNo": "SIA/GJ/MIN/542265/2025",
+   "state": "GUJARAT",
+   "claimed": 474,
+   "foundInLetter": [
+    470
+   ],
+   "method": "v",
+   "certificate": "https://parivesh.nic.in/certificates/bharatsinh_chandubha_zala/5/130465013/V_0_SIA_GJ_MIN_542265_2025_130465014_-signed.pdf"
+  },
+  {
+   "proposalNo": "SIA/TN/MIN/546545/2025",
+   "state": "TAMIL NADU",
+   "claimed": 625,
+   "foundInLetter": [
+    603
+   ],
+   "method": "v",
+   "certificate": "https://parivesh.nic.in/certificates/THEIVAPANDI_/246/133076090/V_0_SIA_TN_MIN_546545_2025_133076091_-signed.pdf"
+  },
+  {
+   "proposalNo": "SIA/AS/MIN/476169/2024",
+   "state": "ASSAM",
+   "claimed": 324,
+   "foundInLetter": [
+    303,
+    321
+   ],
+   "method": "t",
+   "certificate": "https://parivesh.nic.in/certificates/SUJIT_SARKAR/65/71220994/SIA_AS_MIN_476169_2024_71220996_-signed.pdf"
+  },
+  {
+   "proposalNo": "SIA/AS/MIN/474303/2024",
    "state": "ASSAM",
    "claimed": 314,
    "foundInLetter": [
     315
    ],
    "method": "s",
-   "certificate": "https://parivesh.nic.in/certificates/BASKAR_THAOSEN/38/135365831/V_0_SIA_AS_MIN_549835_2025_135365836_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/dima_hasao_forest_division(west)/5/69824430/V_1_SIA_AS_MIN_474303_2024_69824433_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/GJ/MIN/491499/2024",
-   "state": "GUJARAT",
-   "claimed": 476,
+   "proposalNo": "SIA/TN/MIN/534843/2025",
+   "state": "TAMIL NADU",
+   "claimed": 625,
    "foundInLetter": [
-    492
+    603
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/SHANTILAL_P_GADARA/5/91011049/V_0_SIA_GJ_MIN_491499_2024_91011056_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/GURUSAMY_A_/246/125322640/V_0_SIA_TN_MIN_534843_2025_125322641_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/KA/MIN/567454/2026",
-   "state": "KARNATAKA",
-   "claimed": 555,
+   "proposalNo": "SIA/RJ/MIN/476117/2025",
+   "state": "RAJASTHAN",
+   "claimed": 118,
    "foundInLetter": [
-    572
+    113
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/OPEL_IMPEX/65/1218044068/SIA_KA_MIN_567454_2026_1218044070_-signed.pdf"
-  },
-  {
-   "proposalNo": "SIA/MH/INFRA2/541967/2025",
-   "state": "MAHARASHTRA",
-   "claimed": 518,
-   "foundInLetter": [
-    519
-   ],
-   "method": "c",
-   "certificate": "https://parivesh.nic.in/certificates/VENSCO_PROJECTS_LLP/38/130231352/SIA_MH_INFRA2_541967_2025_130231356_.pdf"
-  },
-  {
-   "proposalNo": "IA/WB/IND3/579975/2026",
-   "state": "WEST BENGAL",
-   "claimed": 341,
-   "foundInLetter": [
-    342
-   ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/PROCESS_CHEMICALS_CO/5/1228853030/IA_WB_IND3_579975_2026_1228853031_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/JETHARAM_CHOUDHARY/246/71205672/V_0_SIA_RJ_MIN_476117_2025_71205673_-signed.pdf"
   }
  ],
  "method_notes": [
