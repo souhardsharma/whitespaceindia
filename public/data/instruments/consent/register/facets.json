@@ -1,19 +1,19 @@
 {
- "generated_at": "2026-12-02T05:57:44.236991+00:00",
+ "generated_at": "2026-12-03T05:58:52.377721+00:00",
  "totals": {
-  "proposals": 94793,
-  "with_district": 94513,
+  "proposals": 94844,
+  "with_district": 94566,
   "districts_total": 640,
   "districts_with_proposals": 623,
-  "proposals_in_scheduled_districts": 27034,
+  "proposals_in_scheduled_districts": 27041,
   "districts_scheduled_wholly": 39,
   "districts_scheduled_partly": 67,
-  "proposals_declaring_land": 93741,
-  "declared_displaced_families": 675161,
-  "declared_affected_families": 1472848,
-  "proposals_links_read": 94512,
-  "proposals_declaring_forest": 1348,
-  "forest_ha_sought_primary": 48731.1
+  "proposals_declaring_land": 93794,
+  "declared_displaced_families": 674580,
+  "declared_affected_families": 1472115,
+  "proposals_links_read": 94566,
+  "proposals_declaring_forest": 1351,
+  "forest_ha_sought_primary": 48999.74
  },
  "note": "Counts are of proposals this instrument could place in a district. A project naming sites in several districts is counted in each, because it affects each. Declared land and family figures are the proponents' own filings summed, not an independent assessment, and are attributed only to a project's primary district so they are not double-counted.",
  "landUnitCaveat": "No total land area is published. The Common Application Form records a land figure but no unit for it - the form carries units for air and water quality and none for area. Mining leases are conventionally filed in hectares and township projects in square metres, and nothing in the record distinguishes them, so the figures cannot be added together. Each proposal's declared figure is shown as filed, without a unit."
