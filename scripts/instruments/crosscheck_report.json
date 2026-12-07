@@ -1,36 +1,42 @@
 {
- "generated_at": "2026-12-06T02:35:08.724234+00:00",
+ "generated_at": "2026-12-07T02:39:18.554124+00:00",
  "purpose": "Tests the district the instrument reports against the district named in the regulator's signed clearance letter - a different document, not the applicant's own form. Corroborates or refutes the single source the whole profile depends on.",
- "sampled": 150,
+ "sampled": 143,
  "requested": 150,
- "stopped_early": false,
- "seconds": 1256.2,
+ "stopped_early": true,
+ "seconds": 1421.0,
  "outcomes": {
-  "agree": 104,
+  "agree": 99,
   "disagree": 11,
-  "no-district-in-letter": 15,
-  "no-location-text": 4,
-  "download-failed": 16,
+  "no-district-in-letter": 14,
+  "no-location-text": 0,
+  "download-failed": 19,
   "unreadable": 0,
   "no-text-layer": 0
  },
  "download_failures": {
-  "transport": 16
+  "transport": 19
  },
- "comparable": 115,
- "agreement_rate_pct": 90.43,
+ "comparable": 110,
+ "agreement_rate_pct": 90.0,
  "agreement_by_resolution_method": {
   "v": {
-   "agree": 80,
-   "comparable": 89,
-   "sampled": 118,
-   "rate_pct": 89.89
+   "agree": 78,
+   "comparable": 87,
+   "sampled": 110,
+   "rate_pct": 89.66
+  },
+  "d": {
+   "agree": 3,
+   "comparable": 4,
+   "sampled": 6,
+   "rate_pct": 75.0
   },
   "s": {
-   "agree": 19,
-   "comparable": 20,
-   "sampled": 22,
-   "rate_pct": 95.0
+   "agree": 16,
+   "comparable": 16,
+   "sampled": 21,
+   "rate_pct": 100.0
   },
   "a": {
    "agree": 2,
@@ -38,45 +44,23 @@
    "sampled": 2,
    "rate_pct": 100.0
   },
-  "d": {
-   "agree": 2,
-   "comparable": 2,
-   "sampled": 3,
-   "rate_pct": 100.0
-  },
   "c": {
-   "agree": 1,
-   "comparable": 1,
-   "sampled": 4,
-   "rate_pct": 100.0
-  },
-  "t": {
    "agree": 0,
    "comparable": 1,
-   "sampled": 1,
+   "sampled": 4,
    "rate_pct": 0.0
   }
  },
  "disagreements": [
   {
-   "proposalNo": "SIA/AP/MIN/548565/2025",
-   "state": "ANDHRA PRADESH",
-   "claimed": 542,
+   "proposalNo": "SIA/TN/MIN/562457/2025",
+   "state": "TAMIL NADU",
+   "claimed": 604,
    "foundInLetter": [
-    543
+    603
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/M/S._PALLAVA_GRANITE_INDUSTRIES_(INDIA)_PVT._LTD.,/37/134294435/SIA_AP_MIN_548565_2025_134294436_-signed.pdf"
-  },
-  {
-   "proposalNo": "IA/WB/IND1/583184/2026",
-   "state": "WEST BENGAL",
-   "claimed": 335,
-   "foundInLetter": [
-    342
-   ],
-   "method": "s",
-   "certificate": "https://parivesh.nic.in/certificates/AIC_IRON_INDUSTRIES_PRIVATE_LIMITED/5/1233176985/V_1_IA_WB_IND1_583184_2026_1233176986_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/R_RAJESH/246/1120597378/V_0_SIA_TN_MIN_562457_2025_1120597578_-signed.pdf"
   },
   {
    "proposalNo": "SIA/GJ/IND2/554945/2025",
@@ -90,6 +74,16 @@
    "certificate": "https://parivesh.nic.in/certificates/OIL_AND_NATURAL_GAS_CORPORATION_LIMITED/5/137961092/V_0_SIA_GJ_IND2_554945_2025_137961093_-signed.pdf"
   },
   {
+   "proposalNo": "SIA/MH/INFRA2/555617/2025",
+   "state": "MAHARASHTRA",
+   "claimed": 518,
+   "foundInLetter": [
+    519
+   ],
+   "method": "d",
+   "certificate": "https://parivesh.nic.in/certificates/_JE_AND_VEE_INFRASTRUCTURE/229/138351608/V_null_SIA_MH_INFRA2_555617_2025_138351612_-signed.pdf"
+  },
+  {
    "proposalNo": "SIA/GJ/MIN/497995/2024",
    "state": "GUJARAT",
    "claimed": 486,
@@ -98,6 +92,36 @@
    ],
    "method": "v",
    "certificate": "https://parivesh.nic.in/certificates/manojkumar_n_rathava/246/104945403/V_0_SIA_GJ_MIN_497995_2024_104945404_-signed.pdf"
+  },
+  {
+   "proposalNo": "SIA/MH/INFRA2/537629/2025",
+   "state": "MAHARASHTRA",
+   "claimed": 518,
+   "foundInLetter": [
+    519
+   ],
+   "method": "c",
+   "certificate": "https://parivesh.nic.in/certificates/_LAKHANI_REALTY_LLP/5/126934640/V_0_SIA_MH_INFRA2_537629_2025_126934641_-signed.pdf"
+  },
+  {
+   "proposalNo": "SIA/MH/INFRA2/458184/2024",
+   "state": "MAHARASHTRA",
+   "claimed": 508,
+   "foundInLetter": [
+    505
+   ],
+   "method": "v",
+   "certificate": "https://parivesh.nic.in/certificates/_COMMANDANT_SRPF_GR_XIII_NAGPUR/2/37843069/V_0_SIA_MH_INFRA2_458184_2024_37843081_-signed.pdf"
+  },
+  {
+   "proposalNo": "SIA/RJ/MIN/477546/2025",
+   "state": "RAJASTHAN",
+   "claimed": 103,
+   "foundInLetter": [
+    110
+   ],
+   "method": "v",
+   "certificate": "https://parivesh.nic.in/certificates/RASHLEELA_INFRAPROJECTS_LLP/246/72280208/V_0_SIA_RJ_MIN_477546_2025_72280209_-signed.pdf"
   },
   {
    "proposalNo": "SIA/KA/MIN/542484/2025",
@@ -110,24 +134,24 @@
    "certificate": "https://parivesh.nic.in/certificates/SHARATH_KANNAREDDY/246/130614081/V_0_SIA_KA_MIN_542484_2025_130614082_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/UP/MIN/557519/2025",
-   "state": "UTTAR PRADESH",
-   "claimed": 175,
+   "proposalNo": "SIA/WB/IND2/551125/2025",
+   "state": "WEST BENGAL",
+   "claimed": 335,
    "foundInLetter": [
-    157
+    342
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/ANKIT_RAY/2/288087778/V_0_SIA_UP_MIN_557519_2025_288088978_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/_HAPPY_NIWAS_PRIVATE_LIMITED/38/136050292/SIA_WB_IND2_551125_2025_136050296_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/RJ/MIN/475178/2025",
-   "state": "RAJASTHAN",
-   "claimed": 130,
+   "proposalNo": "SIA/TN/MIN/502137/2024",
+   "state": "TAMIL NADU",
+   "claimed": 604,
    "foundInLetter": [
-    119
+    603
    ],
-   "method": "t",
-   "certificate": "https://parivesh.nic.in/certificates/pradhyuman_singh_ranawat/246/70524175/V_0_SIA_RJ_MIN_475178_2025_70524176_-signed.pdf"
+   "method": "v",
+   "certificate": "https://parivesh.nic.in/certificates/S_SARAVANAKUMAR/246/109992654/V_0_SIA_TN_MIN_502137_2024_109992655_-signed.pdf"
   },
   {
    "proposalNo": "SIA/HP/MIN/579789/2026",
@@ -138,38 +162,6 @@
    ],
    "method": "v",
    "certificate": "https://parivesh.nic.in/certificates/Sohrab_kalia/246/1228611949/V_0_SIA_HP_MIN_579789_2026_1228611950_-signed.pdf"
-  },
-  {
-   "proposalNo": "SIA/TN/MIN/548523/2025",
-   "state": "TAMIL NADU",
-   "claimed": 625,
-   "foundInLetter": [
-    603,
-    623
-   ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/kartya_infra_private_limited/246/134274414/V_0_SIA_TN_MIN_548523_2025_134274415_-signed.pdf"
-  },
-  {
-   "proposalNo": "SIA/TN/INFRA2/512728/2024",
-   "state": "TAMIL NADU",
-   "claimed": 604,
-   "foundInLetter": [
-    603
-   ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/cybercity_builders_and_developers_private_limited/5/113773688/V_0_SIA_TN_INFRA2_512728_2024_113773696_-signed.pdf"
-  },
-  {
-   "proposalNo": "SIA/GJ/MIN/503088/2024",
-   "state": "GUJARAT",
-   "claimed": 486,
-   "foundInLetter": [
-    473,
-    483
-   ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/patel_abhijat_satishbhai/246/110346736/SIA_GJ_MIN_503088_2024_110346737_-signed.pdf"
   }
  ],
  "method_notes": [
