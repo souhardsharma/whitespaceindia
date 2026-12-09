@@ -378,6 +378,7 @@ def check(folder: Path) -> list[str]:
                 c.ok(not contact_in(school["name"]), f"{where}: contact detail in a school name")
                 if school["meals"] is not None:
                     c.ok(28 <= len(school["meals"]) <= 31, f"{where}: a month of {len(school['meals'])} days")
+                    read_on = dt.datetime.fromisoformat(school["meals_read_at"]).astimezone(SY.IST).date().isoformat()
                 if school["enrolment"] is not None:
                     c.ok(len(school["enrolment"]) == 12, f"{where}: enrolment history is not twelve months")
                 c.ok(bool(school["flags"]), f"{where}: a school file entry with no flag")
@@ -388,7 +389,14 @@ def check(folder: Path) -> list[str]:
                     flag_supported(c, f, f"{where} {f['day']}")
                     if f["standing"] and school["meals"] is not None and f["kind"] == "over":
                         held = school["meals"][int(f["day"][8:]) - 1]
-                        c.ok(held > f["enrolled"], f"{where} {f['day']}: the month now shows {held}, not above {f['enrolled']}")
+                        # A month read before the flagged day had not reached it, and on its own
+                        # read date the day was still being reported: such a day is published
+                        # null and the flag rests on the cluster's table.
+                        if f["day"] > read_on:
+                            c.ok(held is None, f"{where} {f['day']}: a figure published from a month read on {read_on}")
+                        else:
+                            c.ok((held is None and f["day"] == read_on) or (held is not None and held > f["enrolled"]),
+                                 f"{where} {f['day']}: the month now shows {held}, not above {f['enrolled']}")
     kept = [r for r in csv_rows if r["date"][:7] in meta["months"]]
     c.ok(meta["counts"]["udise_found"] <= meta["counts"]["udise_asked"], "more schools found in UDISE+ than asked for")
     c.ok(in_files == len(kept), f"school files hold {in_files} flags, the CSVs {len(kept)} for the same months")

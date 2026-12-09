@@ -188,6 +188,40 @@ def test_tables_read_before_rows_were_kept() -> None:
     folder.cleanup()
 
 
+def test_a_month_read_before_its_flags() -> None:
+    print("a month read before the days later flagged")
+    folder = tempfile.TemporaryDirectory()
+    base = Path(folder.name)
+    db = ST.connect(base / "store.sqlite")
+    SY.run(db, PretendHost(budget=300), YESTERDAY, "2026-11-20T01:00:00+00:00", say=quiet,
+           finder=PretendFinder())
+    # As the source serves it on the morning of the 10th: the days from then
+    # on are 0. Flags raised later from the cluster's tables stay standing.
+    row = db.execute("select meals from school_month where code='1001' and year=2026 and month=11").fetchone()
+    meals = [n if i < 9 else 0 for i, n in enumerate(json.loads(row["meals"]))]
+    db.execute("update school_month set meals=?, read_at='2026-11-10T05:00:00+00:00' "
+               "where code='1001' and year=2026 and month=11", (json.dumps(meals),))
+    later = db.execute("select count(*) from flag where code='1001' and kind='over' and standing=1 "
+                       "and day>='2026-11-10'").fetchone()[0]
+    BD.build(db, base / "out", "2026-11-20T02:00:00+00:00")
+    db.close()
+    out = base / "out"
+    failures = CP.check(out)
+    check("the build passes the contract", failures == [], failures[:3])
+    bucket = out / "schools" / "2026-11" / f"{BD.bucket_of('1001')}.json"
+    school = json.loads(bucket.read_text(encoding="utf-8"))["1001-1"]
+    check("days from the read's date on are published as not read",
+          later > 0 and school["meals"][:9] == meals[:9] and all(n is None for n in school["meals"][9:]),
+          (later, school["meals"]))
+    flagged = [f["day"] for f in school["flags"] if f["kind"] == "over" and f["day"] > "2026-11-10"]
+    day = int(flagged[0][8:])
+    edit(bucket, lambda v: v["1001-1"]["meals"].__setitem__(day - 1, 99))
+    failures = CP.check(out)
+    check("a figure for a flagged day after the read is refused",
+          any("a figure published from a month read on 2026-11-10" in f for f in failures), failures[:3])
+    folder.cleanup()
+
+
 def test_a_failed_build_changes_nothing() -> None:
     print("promotion")
     folder, out, _ = built()
@@ -258,7 +292,7 @@ def test_the_national_files() -> None:
 
 def main() -> int:
     for fn in (test_a_correct_build_passes, test_damage_is_noticed, test_tables_read_before_rows_were_kept,
-               test_a_failed_build_changes_nothing,
+               test_a_month_read_before_its_flags, test_a_failed_build_changes_nothing,
                test_the_national_files):
         fn()
     print()
