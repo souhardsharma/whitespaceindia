@@ -1,47 +1,41 @@
 {
- "generated_at": "2026-12-08T02:51:18.799103+00:00",
+ "generated_at": "2026-12-09T03:04:34.114960+00:00",
  "purpose": "Tests the district the instrument reports against the district named in the regulator's signed clearance letter - a different document, not the applicant's own form. Corroborates or refutes the single source the whole profile depends on.",
- "sampled": 112,
+ "sampled": 132,
  "requested": 150,
  "stopped_early": true,
- "seconds": 1202.4,
+ "seconds": 1422.9,
  "outcomes": {
-  "agree": 72,
-  "disagree": 3,
-  "no-district-in-letter": 12,
-  "no-location-text": 1,
-  "download-failed": 24,
+  "agree": 80,
+  "disagree": 4,
+  "no-district-in-letter": 17,
+  "no-location-text": 2,
+  "download-failed": 29,
   "unreadable": 0,
   "no-text-layer": 0
  },
  "download_failures": {
-  "transport": 24
+  "transport": 29
  },
- "comparable": 75,
- "agreement_rate_pct": 96.0,
+ "comparable": 84,
+ "agreement_rate_pct": 95.24,
  "agreement_by_resolution_method": {
-  "s": {
-   "agree": 15,
-   "comparable": 15,
-   "sampled": 23,
-   "rate_pct": 100.0
-  },
   "v": {
-   "agree": 54,
-   "comparable": 57,
-   "sampled": 81,
-   "rate_pct": 94.74
-  },
-  "a": {
-   "agree": 1,
-   "comparable": 1,
-   "sampled": 2,
-   "rate_pct": 100.0
+   "agree": 62,
+   "comparable": 66,
+   "sampled": 98,
+   "rate_pct": 93.94
   },
   "c": {
    "agree": 2,
    "comparable": 2,
    "sampled": 5,
+   "rate_pct": 100.0
+  },
+  "s": {
+   "agree": 16,
+   "comparable": 16,
+   "sampled": 28,
    "rate_pct": 100.0
   },
   "d": {
@@ -53,34 +47,44 @@
  },
  "disagreements": [
   {
-   "proposalNo": "SIA/TN/MIN/560086/2025",
+   "proposalNo": "SIA/CG/MIN/479537/2024",
+   "state": "CHHATTISGARH",
+   "claimed": 401,
+   "foundInLetter": [
+    410
+   ],
+   "method": "v",
+   "certificate": "https://parivesh.nic.in/certificates/hukum_singh/5/74137106/V_0_SIA_CG_MIN_479537_2024_74137121_-signed.pdf"
+  },
+  {
+   "proposalNo": "SIA/TN/INFRA2/566554/2026",
    "state": "TAMIL NADU",
-   "claimed": 625,
+   "claimed": 604,
    "foundInLetter": [
     603
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/M_PALANIKUMAR/246/706124978/V_0_SIA_TN_MIN_560086_2025_706125178_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/RAJAH_MUTHIAH_CHETTIAR_CHARITABLE_AND_EDUCATIONAL_TRUST/5/1217445029/V_0_SIA_TN_INFRA2_566554_2026_1217445030_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/WB/MIN/555310/2025",
-   "state": "WEST BENGAL",
-   "claimed": 344,
+   "proposalNo": "SIA/KA/MIN/544241/2025",
+   "state": "KARNATAKA",
+   "claimed": 579,
    "foundInLetter": [
-    342
+    572
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/reach_Dredging_limited/246/138155753/V_0_SIA_WB_MIN_555310_2025_138155754_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/MARUTI_AMBANNA/246/131789847/V_0_SIA_KA_MIN_544241_2025_131789848_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/AS/MIN/525438/2025",
-   "state": "ASSAM",
-   "claimed": 322,
+   "proposalNo": "IA/BR/INFRA1/568482/2026",
+   "state": "BIHAR",
+   "claimed": 203,
    "foundInLetter": [
-    321
+    230
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/hemen_deka/5/120808514/V_0_SIA_AS_MIN_525438_2025_120808515_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/Ram_MOHAN_singh/229/1218802587/V_1_IA_BR_INFRA1_568482_2026_1218802601_-signed.pdf"
   }
  ],
  "method_notes": [
