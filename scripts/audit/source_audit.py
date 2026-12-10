@@ -178,6 +178,7 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "nat
     import sync as SY        # noqa: E402
     import ams as AMS        # noqa: E402
     import ams_sync as AS    # noqa: E402
+    import build_data as BD  # noqa: E402
 
     samples = out / "samples"
     samples.mkdir(parents=True, exist_ok=True)
@@ -187,8 +188,10 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "nat
     days = [today - dt.timedelta(days=n) for n in (1, 2, 3)]
 
     site_states = site_json("/data/instruments/meal-claims/states.json")
-    site_by = {norm(s["name"]): s for s in site_states["states"]}
-    site_days = {norm(s["name"]): {d[0]: d for d in s["series"]} for s in site_states["states"]}
+    # Paired by the source's State code: the State table spells several
+    # names its own way ("DNH & DAMAN AND DIU").
+    site_by = {s["st"]: s for s in site_states["states"]}
+    site_days = {s["st"]: {d[0]: d for d in s["series"]} for s in site_states["states"]}
     report: dict = {"part": "meal", "site_day": site_states["day"], "states": {}, "notes": []}
 
     probes: list = []
@@ -203,7 +206,7 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "nat
                 report["notes"].append(f"state table {day}: {type(e).__name__}: {e}")
                 continue
             for r in rows:
-                k = norm(r["name"])
+                k = r["st"] or norm(r["name"])
                 src_states.setdefault(k, {"name": r["name"], "st": r["st"], "days": {}})
                 src_states[k]["days"][day.isoformat()] = [r["schools"], r["reported"], r["meals"]]
         for k, s in src_states.items():
@@ -214,7 +217,10 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "nat
                 cmp[day] = {"source": [schools, reported, meals],
                             "site": got[1:4] if got else None}
             report["states"][s["name"]] = {"st": s["st"], "on_site": k in site_by, "days": cmp}
-        report["states_only_on_site"] = sorted(s["name"] for k, s in site_by.items() if k not in src_states)
+        # A State whose figures come from its district tables (Rajasthan) has
+        # no row in the source's State table, and is checked district by district.
+        report["states_only_on_site"] = sorted(s["name"] for k, s in site_by.items()
+                                               if k not in src_states and not s.get("from_districts"))
 
         # 2. A school's enrolment answer in each State: what does it hold?
         probes = []
@@ -248,12 +254,15 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "nat
         report["areas"] = compare_areas(host, site_states, deadline)
 
         # 4. Every flag of this month against the school's own month on the source
-        report["flags"] = compare_flags(host, site_states["day"], deadline)
+        codes = {name: st for st, (name, _) in RD.STATES.items()}
+        report["flags"] = compare_flags(host, site_states["day"], deadline, codes)
 
     if "national" in parts:
         # 3. The national system: every State's row, and Delhi's district table
         nat = site_json("/data/instruments/meal-claims/national.json")
-        nat_days = {norm(s["name"]): {d[0]: d for d in s["series"]} for s in nat["states"]}
+        # The site writes the source's names out (BD.national_name); pair on that.
+        nat_days = {s["name"]: {d[0]: d for d in s["series"]} for s in nat["states"]}
+        source_name: dict[str, str] = {}
         last_body: list[str] = []
         real_parse = AMS.parse
 
@@ -272,7 +281,8 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "nat
                 for day in days[:2]:
                     top = flow.states(day)
                     for r in top["rows"]:
-                        got = nat_days.get(norm(r["name"]), {}).get(day.isoformat())
+                        source_name[BD.national_name(r["name"])] = r["name"]
+                        got = nat_days.get(BD.national_name(r["name"]), {}).get(day.isoformat())
                         national.setdefault(r["name"], {})[day.isoformat()] = {
                             "source": [r["schools"], r["reported"], r["meals"]],
                             "site": got[1:4] if got else None}
@@ -284,16 +294,17 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "nat
         report["national_districts"] = {}
         flow = None
         for st in nat["states"]:
-            name, day = st["name"], st.get("district_day")
-            if not day:
-                continue
+            # A State with no district table on the site is asked for the
+            # latest day too: the answer says whose gap it is (Delhi's is
+            # the source's error page).
+            name, day = st["name"], st.get("district_day") or nat["day"]
             mine = {norm(d["name"]): d for d in st.get("districts") or []}
-            for attempt in range(3):
+            for attempt in range(6):
                 flow = flow or new_flow()
                 if flow is None:
                     break
                 try:
-                    page = flow.districts(dt.date.fromisoformat(day), name)
+                    page = flow.districts(dt.date.fromisoformat(day), source_name.get(name, name.upper()))
                     diffs = []
                     for r in page["rows"]:
                         got = mine.get(norm(r["name"]))
@@ -412,10 +423,12 @@ def compare_areas(host, site_states: dict, deadline: float) -> dict:
     return out
 
 
-def compare_flags(host, site_day: str, deadline: float) -> dict:
+def compare_flags(host, site_day: str, deadline: float, codes: dict[str, str]) -> dict:
     """The meals each flag of the site's month quotes, against the same
     school's month as the source serves it now (only the current month is
-    served, so earlier months cannot be checked this way)."""
+    served, so earlier months cannot be checked this way). `codes` maps a
+    State's name to its code on the source: a school code's first digits are
+    not it (Himachal's schools begin 20 and 21, its code is 02)."""
     import csv
     import io
     month = site_day[:7]
@@ -428,14 +441,14 @@ def compare_flags(host, site_day: str, deadline: float) -> dict:
     by_school: dict[tuple, list] = defaultdict(list)
     for row in rows:
         if row["still_stands"] == "yes":
-            by_school[(row["school_code"], row["shift"])].append(row)
+            by_school[(codes[row["state"]], row["school_code"], row["shift"])].append(row)
     checked, differ, errors = 0, [], []
-    for (code, shift), flags in by_school.items():
+    for (st, code, shift), flags in by_school.items():
         if time.time() > deadline or not host.can_send():
             errors.append(f"stopped with {len(by_school) - checked} schools unchecked")
             break
         try:
-            m = host.school_month(code[:2], code, shift)
+            m = host.school_month(st, code, shift)
         except Exception as e:  # noqa: BLE001
             errors.append(f"{code}-{shift}: {type(e).__name__}: {e}")
             continue

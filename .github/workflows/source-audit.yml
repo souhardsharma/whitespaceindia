@@ -106,15 +106,48 @@ jobs:
           key: meal-routes-for-audit
           restore-keys: |
             meal-routes-
+      - name: Restore Instrument 01's cache for its routes
+        # Read-only, as the nightly meal run does: its verified Indian routes
+        # seed the pool. Never saved under this key.
+        continue-on-error: true
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .instruments-cache
+          key: instruments-cache-routes-for-meal-audit
+          restore-keys: |
+            instruments-cache-
       - name: Build the pool of Indian routes
         continue-on-error: true
         timeout-minutes: 18
         run: |
           pip install --require-hashes -r requirements.txt
-          python -I -X utf8 scripts/education/refresh_pool.py ams --workers 1500 --max-minutes 12 --target 300 || true
+          cp .instruments-cache/proxies.txt "$RUNNER_TEMP/consent-routes.txt" 2>/dev/null || true
+          rm -rf .instruments-cache
+          python -I -X utf8 scripts/education/refresh_pool.py ams --seed "$RUNNER_TEMP/consent-routes.txt" \
+            --workers 1500 --max-minutes 12 --target 400 || true
           echo "pool: $(wc -l < "$EDUCATION_CACHE_DIR/pools/ams.txt" 2>/dev/null || echo 0) routes"
       - name: Read the meal sources and compare with the site
-        run: python -I -X utf8 scripts/audit/source_audit.py meal --only ${{ matrix.only }} --out audit --minutes 100
+        env:
+          ONLY: ${{ matrix.only }}
+        run: |
+          refresher=""
+          if [ "$ONLY" = national ]; then
+            # Free routes die within hours: re-verify a quarter-hour apart
+            # while the national read runs, as the nightly read does.
+            ( while sleep 900; do
+                python -I -X utf8 scripts/education/refresh_pool.py ams --workers 400 --max-minutes 5 --target 100 || true
+                echo "[pool] $(date -u +%H:%M) refreshed: $(wc -l < "$EDUCATION_CACHE_DIR/pools/ams.txt") routes"
+              done ) > "$RUNNER_TEMP/refresher.log" 2>&1 &
+            refresher=$!
+          fi
+          status=0
+          python -I -X utf8 scripts/audit/source_audit.py meal --only "$ONLY" --out audit --minutes 100 || status=$?
+          if [ -n "$refresher" ]; then
+            kill "$refresher" 2>/dev/null || true
+            pkill -f refresh_pool.py || true
+            grep -a '^\[pool\]' "$RUNNER_TEMP/refresher.log" || echo "[pool] no refresh during the audit"
+          fi
+          exit "$status"
       - name: Summary
         if: always()
         run: cat audit/*.md >> "$GITHUB_STEP_SUMMARY" || true
