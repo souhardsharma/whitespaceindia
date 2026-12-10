@@ -222,6 +222,29 @@ def test_a_month_read_before_its_flags() -> None:
     folder.cleanup()
 
 
+def test_a_table_read_for_a_later_day() -> None:
+    print("a district table read for a day after the published one")
+    folder = tempfile.TemporaryDirectory()
+    base = Path(folder.name)
+    db = ST.connect(base / "store.sqlite")
+    SY.run(db, PretendHost(budget=300), YESTERDAY, "2026-11-20T01:00:00+00:00", say=quiet,
+           finder=PretendFinder())
+    cols = [r[1] for r in db.execute("pragma table_info(district_day)")]
+    row = dict(db.execute("select * from district_day order by day desc limit 1").fetchone())
+    row["day"] = "2026-11-21"
+    db.execute(f"insert into district_day ({','.join(cols)}) values ({','.join('?' * len(cols))})",
+               [row[c] for c in cols])
+    meta = BD.build(db, base / "out", "2026-11-20T02:00:00+00:00")
+    db.close()
+    out = base / "out"
+    failures = CP.check(out)
+    check("the build passes the contract", failures == [], failures[:3])
+    history = json.loads((out / "history" / "16" / "2026.json").read_text(encoding="utf-8"))
+    days = [r[0] for rows in history["districts"].values() for r in rows]
+    check("the history ends on the published day", max(days) == meta["day"] < "2026-11-21", (max(days), meta["day"]))
+    folder.cleanup()
+
+
 def test_a_failed_build_changes_nothing() -> None:
     print("promotion")
     folder, out, _ = built()
@@ -292,7 +315,8 @@ def test_the_national_files() -> None:
 
 def main() -> int:
     for fn in (test_a_correct_build_passes, test_damage_is_noticed, test_tables_read_before_rows_were_kept,
-               test_a_month_read_before_its_flags, test_a_failed_build_changes_nothing,
+               test_a_month_read_before_its_flags, test_a_table_read_for_a_later_day,
+               test_a_failed_build_changes_nothing,
                test_the_national_files):
         fn()
     print()

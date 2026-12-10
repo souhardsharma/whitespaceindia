@@ -142,12 +142,13 @@ def read_tables(db) -> dict[tuple[str, str], dict]:
             for r in db.execute("select st, cc, max(day) day, count(*) n, rows from school_day group by st, cc")}
 
 
-def write_history(db, out: Path, st: str) -> list[int]:
-    """One file per State and year: every district table read, day by day.
-    A year that has ended is written the same every night."""
+def write_history(db, out: Path, st: str, last_day: str) -> list[int]:
+    """One file per State and year: every district table read, day by day, up
+    to the published day; a table read for a later day waits until that day
+    is published. A year that has ended is written the same every night."""
     years: dict[int, dict[str, list]] = {}
     for r in db.execute("select dc, day, schools, enr_filed, enrolled, reported, meals from district_day "
-                        "where st=? order by dc, day", (st,)):
+                        "where st=? and day<=? order by dc, day", (st, last_day)):
         years.setdefault(int(r["day"][:4]), {}).setdefault(r["dc"], []).append(
             [r["day"], r["schools"], r["enr_filed"], r["enrolled"], r["reported"], r["meals"]])
     for year, districts in years.items():
@@ -210,7 +211,7 @@ def build(db, out: Path, generated_at: str) -> dict:
         dsum = db.execute(
             "select day, sum(schools) schools, sum(enr_filed) enr_filed, sum(enrolled) enrolled, "
             "sum(reported) reported, sum(meals) meals from district_day where st=? and day="
-            "(select max(day) from district_day where st=?)", (st, st)).fetchone()
+            "(select max(day) from district_day where st=? and day<=?)", (st, st, latest)).fetchone()
         if day_row is None and (dsum is None or dsum["day"] is None):
             continue
         series = [[r["day"], r["schools"], r["reported"], r["meals"]] for r in db.execute(
@@ -220,7 +221,7 @@ def build(db, out: Path, generated_at: str) -> dict:
             # counts in the national chart as it does in the totals
             series = [[r["day"], r["schools"], r["reported"], r["meals"]] for r in db.execute(
                 "select day, sum(schools) schools, sum(reported) reported, sum(meals) meals "
-                "from district_day where st=? group by day order by day", (st,))]
+                "from district_day where st=? and day<=? group by day order by day", (st, latest))]
         hol = db.execute("select read_at from holiday_read where st=?", (st,)).fetchone()
         known = counts_known.get(st, {})
         # Rajasthan is not in the all-States table: its figures are the sum
@@ -245,7 +246,7 @@ def build(db, out: Path, generated_at: str) -> dict:
                                           (st,)).fetchone()[0],
             "holidays_read_at": hol["read_at"] if hol else None,
             "series": series[-STATE_SERIES_DAYS:],
-            "history_years": write_history(db, out, st),
+            "history_years": write_history(db, out, st, latest),
         }
         row["clusters_read"], row["schools_read"] = write_state(
             db, out, row, series, by_state.get(st, []), latest_day, read)
@@ -356,11 +357,11 @@ def write_state(db, out: Path, state: dict, series: list, flags: list[dict], lat
         "where r.st=? group by c.dc", (st,))}
     districts = []
     for d in db.execute("select * from district where st=? order by name", (st,)):
-        day = db.execute("select * from district_day where st=? and dc=? order by day desc limit 1",
-                         (st, d["dc"])).fetchone()
+        day = db.execute("select * from district_day where st=? and dc=? and day<=? order by day desc limit 1",
+                         (st, d["dc"], latest.isoformat())).fetchone()
         recent = [[r["day"], r["schools"], r["reported"], r["meals"]] for r in db.execute(
-            "select day, schools, reported, meals from district_day where st=? and dc=? "
-            "order by day desc limit 14", (st, d["dc"]))][::-1]
+            "select day, schools, reported, meals from district_day where st=? and dc=? and day<=? "
+            "order by day desc limit 14", (st, d["dc"], latest.isoformat()))][::-1]
         blocks = [{"bc": b["bc"], "name": tidy(b["name"]), "schools": b["schools"],
                    "enr_filed": b["enr_filed"], "enrolled": b["enrolled"],
                    "reported": b["reported"], "meals": b["meals"], "day": b["day"]}
