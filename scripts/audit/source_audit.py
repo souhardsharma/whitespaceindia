@@ -6,7 +6,7 @@ the nightly runs for its figures: the sources are asked again, the site is
 read from its public URL, and the two are compared State by State.
 
   python scripts/audit/source_audit.py consent --out DIR
-  python scripts/audit/source_audit.py meal --out DIR
+  python scripts/audit/source_audit.py meal --out DIR [--only states|national]
 
 Each writes DIR/<part>.json (every difference found) and DIR/<part>.md (a
 summary for the run page), and keeps a few raw answers under DIR/samples
@@ -166,7 +166,12 @@ def audit_consent(out: Path, minutes: int) -> dict:
 
 # ---------------------------------------------------------------- meal
 
-def audit_meal(out: Path, minutes: int) -> dict:
+def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "national")) -> dict:
+    """Compare the site with mdmhp ("states") and the national AMS ("national").
+
+    The two are different hosts, so each part can run on its own runner at
+    the same time; with one part the report is written under its own name.
+    """
     sys.path.insert(0, str(ROOT / "scripts" / "meal_claims"))
     sys.path.insert(0, str(ROOT / "scripts" / "education"))
     import reader as RD      # noqa: E402
@@ -186,161 +191,167 @@ def audit_meal(out: Path, minutes: int) -> dict:
     site_days = {norm(s["name"]): {d[0]: d for d in s["series"]} for s in site_states["states"]}
     report: dict = {"part": "meal", "site_day": site_states["day"], "states": {}, "notes": []}
 
-    # 1. The State table, every State, three days, against the site's series
-    src_states: dict[str, dict] = {}
-    for day in days + [dt.date.fromisoformat(site_states["day"])]:
-        try:
-            rows = host.state_table(day)
-        except Exception as e:  # noqa: BLE001 - recorded, the audit goes on
-            report["notes"].append(f"state table {day}: {type(e).__name__}: {e}")
-            continue
-        for r in rows:
-            k = norm(r["name"])
-            src_states.setdefault(k, {"name": r["name"], "st": r["st"], "days": {}})
-            src_states[k]["days"][day.isoformat()] = [r["schools"], r["reported"], r["meals"]]
-    for k, s in src_states.items():
-        mine = site_days.get(k, {})
-        cmp = {}
-        for day, (schools, reported, meals) in s["days"].items():
-            got = mine.get(day)
-            cmp[day] = {"source": [schools, reported, meals],
-                        "site": got[1:4] if got else None}
-        report["states"][s["name"]] = {"st": s["st"], "on_site": k in site_by, "days": cmp}
-    report["states_only_on_site"] = sorted(s["name"] for k, s in site_by.items() if k not in src_states)
-
-    # 2. A school's enrolment answer in each State: what does it hold?
-    probes = []
-    for k, s in list(src_states.items()):
-        st = s["st"]
-        if not st or time.time() > deadline:
-            continue
-        try:
-            day = days[0]
-            d = next(x for x in host.districts(st, day) if x["code"] and x["schools"])
-            b = next(x for x in host.blocks(st, d["code"], day) if x["code"] and x["schools"])
-            c = next(x for x in host.clusters(st, d["code"], b["code"], day) if x["code"] and x["schools"])
-            schools = host.schools(st, d["code"], b["code"], c["code"], day)[:2]
-            for sc in schools:
-                body = host._send("/Home/GetSchoolEnrollmentJSON", {
-                    "StateCode": st, "DisttCode": d["code"], "BlockCode": b["code"],
-                    "Cluster": c["code"], "School": sc["code"], "Shift": sc["shift"]},
-                    accept="application/json, text/javascript, */*; q=0.01")
-                j = json.loads(body)
-                months = {str(e.get("key")): str(e.get("value")) for e in (j.get("ListYearMonths") or [])}
-                probes.append({"state": s["name"], "school": sc["code"], "keys": sorted(j.keys()),
-                               "Year": j.get("Year"), "months": months,
-                               "parsed": _try(RD.parse_enrolment, body)})
-        except StopIteration:
-            continue
-        except Exception as e:  # noqa: BLE001
-            probes.append({"state": s["name"], "error": f"{type(e).__name__}: {e}"})
-    report["enrolment_probes"] = probes
-
-    # 3. Every district and block table, on the day the site shows for it
-    report["areas"] = compare_areas(host, site_states, deadline)
-
-    # 4. Every flag of this month against the school's own month on the source
-    report["flags"] = compare_flags(host, site_states["day"], deadline)
-
-    # 3. The national system: every State's row, and Delhi's district table
-    nat = site_json("/data/instruments/meal-claims/national.json")
-    nat_days = {norm(s["name"]): {d[0]: d for d in s["series"]} for s in nat["states"]}
-    last_body: list[str] = []
-    real_parse = AMS.parse
-
-    def keep(body: str):
-        last_body[:] = [body]
-        return real_parse(body)
-    AMS.parse = keep
-    new_flow = AS.route_flows(say=lambda m: report["notes"].append(m))
+    probes: list = []
     national: dict = {}
-    flow = None
-    for attempt in range(6):
-        flow = new_flow()
-        if flow is None:
-            break
-        try:
-            for day in days[:2]:
-                top = flow.states(day)
-                for r in top["rows"]:
-                    got = nat_days.get(norm(r["name"]), {}).get(day.isoformat())
-                    national.setdefault(r["name"], {})[day.isoformat()] = {
-                        "source": [r["schools"], r["reported"], r["meals"]],
-                        "site": got[1:4] if got else None}
-            break
-        except Exception as e:  # noqa: BLE001 - a lost route: try another
-            report["notes"].append(f"national attempt {attempt}: {type(e).__name__}: {e}")
-    report["national"] = national
-    # Every State's district table, on the day the site shows its districts
-    report["national_districts"] = {}
-    flow = None
-    for st in nat["states"]:
-        name, day = st["name"], st.get("district_day")
-        if not day:
-            continue
-        mine = {norm(d["name"]): d for d in st.get("districts") or []}
-        for attempt in range(3):
-            flow = flow or new_flow()
+    if "states" in parts:
+        # 1. The State table, every State, three days, against the site's series
+        src_states: dict[str, dict] = {}
+        for day in days + [dt.date.fromisoformat(site_states["day"])]:
+            try:
+                rows = host.state_table(day)
+            except Exception as e:  # noqa: BLE001 - recorded, the audit goes on
+                report["notes"].append(f"state table {day}: {type(e).__name__}: {e}")
+                continue
+            for r in rows:
+                k = norm(r["name"])
+                src_states.setdefault(k, {"name": r["name"], "st": r["st"], "days": {}})
+                src_states[k]["days"][day.isoformat()] = [r["schools"], r["reported"], r["meals"]]
+        for k, s in src_states.items():
+            mine = site_days.get(k, {})
+            cmp = {}
+            for day, (schools, reported, meals) in s["days"].items():
+                got = mine.get(day)
+                cmp[day] = {"source": [schools, reported, meals],
+                            "site": got[1:4] if got else None}
+            report["states"][s["name"]] = {"st": s["st"], "on_site": k in site_by, "days": cmp}
+        report["states_only_on_site"] = sorted(s["name"] for k, s in site_by.items() if k not in src_states)
+
+        # 2. A school's enrolment answer in each State: what does it hold?
+        probes = []
+        for k, s in list(src_states.items()):
+            st = s["st"]
+            if not st or time.time() > deadline:
+                continue
+            try:
+                day = days[0]
+                d = next(x for x in host.districts(st, day) if x["code"] and x["schools"])
+                b = next(x for x in host.blocks(st, d["code"], day) if x["code"] and x["schools"])
+                c = next(x for x in host.clusters(st, d["code"], b["code"], day) if x["code"] and x["schools"])
+                schools = host.schools(st, d["code"], b["code"], c["code"], day)[:2]
+                for sc in schools:
+                    body = host._send("/Home/GetSchoolEnrollmentJSON", {
+                        "StateCode": st, "DisttCode": d["code"], "BlockCode": b["code"],
+                        "Cluster": c["code"], "School": sc["code"], "Shift": sc["shift"]},
+                        accept="application/json, text/javascript, */*; q=0.01")
+                    j = json.loads(body)
+                    months = {str(e.get("key")): str(e.get("value")) for e in (j.get("ListYearMonths") or [])}
+                    probes.append({"state": s["name"], "school": sc["code"], "keys": sorted(j.keys()),
+                                   "Year": j.get("Year"), "months": months,
+                                   "parsed": _try(RD.parse_enrolment, body)})
+            except StopIteration:
+                continue
+            except Exception as e:  # noqa: BLE001
+                probes.append({"state": s["name"], "error": f"{type(e).__name__}: {e}"})
+        report["enrolment_probes"] = probes
+
+        # 3. Every district and block table, on the day the site shows for it
+        report["areas"] = compare_areas(host, site_states, deadline)
+
+        # 4. Every flag of this month against the school's own month on the source
+        report["flags"] = compare_flags(host, site_states["day"], deadline)
+
+    if "national" in parts:
+        # 3. The national system: every State's row, and Delhi's district table
+        nat = site_json("/data/instruments/meal-claims/national.json")
+        nat_days = {norm(s["name"]): {d[0]: d for d in s["series"]} for s in nat["states"]}
+        last_body: list[str] = []
+        real_parse = AMS.parse
+
+        def keep(body: str):
+            last_body[:] = [body]
+            return real_parse(body)
+        AMS.parse = keep
+        new_flow = AS.route_flows(say=lambda m: report["notes"].append(m))
+        national: dict = {}
+        flow = None
+        for attempt in range(6):
+            flow = new_flow()
             if flow is None:
                 break
             try:
-                page = flow.districts(dt.date.fromisoformat(day), name)
-                diffs = []
-                for r in page["rows"]:
-                    got = mine.get(norm(r["name"]))
-                    want = [r[k] for k in AREA_KEYS_AMS]
-                    have = [got.get(k) for k in AREA_KEYS_AMS] if got else None
-                    if have != want:
-                        diffs.append({"district": r["name"], "source": want, "site": have})
-                only_site = sorted(set(mine) - {norm(r["name"]) for r in page["rows"]})
-                report["national_districts"][name] = {"day": day, "districts": len(page["rows"]),
-                                                      "differ": diffs, "only_on_site": only_site}
+                for day in days[:2]:
+                    top = flow.states(day)
+                    for r in top["rows"]:
+                        got = nat_days.get(norm(r["name"]), {}).get(day.isoformat())
+                        national.setdefault(r["name"], {})[day.isoformat()] = {
+                            "source": [r["schools"], r["reported"], r["meals"]],
+                            "site": got[1:4] if got else None}
                 break
-            except Exception as e:  # noqa: BLE001 - a lost route or an unreadable page
-                report["national_districts"][name] = {"day": day, "error": f"{type(e).__name__}: {e}"}
-                if last_body:
-                    (samples / f"ams_{norm(name)}_unreadable.html").write_text(last_body[0], encoding="utf-8")
-                flow = None
+            except Exception as e:  # noqa: BLE001 - a lost route: try another
+                report["notes"].append(f"national attempt {attempt}: {type(e).__name__}: {e}")
+        report["national"] = national
+        # Every State's district table, on the day the site shows its districts
+        report["national_districts"] = {}
+        flow = None
+        for st in nat["states"]:
+            name, day = st["name"], st.get("district_day")
+            if not day:
+                continue
+            mine = {norm(d["name"]): d for d in st.get("districts") or []}
+            for attempt in range(3):
+                flow = flow or new_flow()
+                if flow is None:
+                    break
+                try:
+                    page = flow.districts(dt.date.fromisoformat(day), name)
+                    diffs = []
+                    for r in page["rows"]:
+                        got = mine.get(norm(r["name"]))
+                        want = [r[k] for k in AREA_KEYS_AMS]
+                        have = [got.get(k) for k in AREA_KEYS_AMS] if got else None
+                        if have != want:
+                            diffs.append({"district": r["name"], "source": want, "site": have})
+                    only_site = sorted(set(mine) - {norm(r["name"]) for r in page["rows"]})
+                    report["national_districts"][name] = {"day": day, "districts": len(page["rows"]),
+                                                          "differ": diffs, "only_on_site": only_site}
+                    break
+                except Exception as e:  # noqa: BLE001 - a lost route or an unreadable page
+                    report["national_districts"][name] = {"day": day, "error": f"{type(e).__name__}: {e}"}
+                    if last_body:
+                        (samples / f"ams_{norm(name)}_unreadable.html").write_text(last_body[0], encoding="utf-8")
+                    flow = None
     report["requests"] = {"mdmhp": host.sent}
 
     lines = [f"## Meal Claims Check against the sources, read {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M} UTC",
-             f"Site's latest day: {site_states['day']}.", "",
-             "### mdmhp State table (schools listed, reported, meals): source / site", "",
-             "| State | " + " | ".join(d.isoformat() for d in days) + " | site's day |", "|---|" + "---|" * (len(days) + 1)]
-    for name, s in sorted(report["states"].items()):
-        cells = []
-        for day in [d.isoformat() for d in days] + [site_states["day"]]:
-            c = s["days"].get(day)
-            cells.append("-" if not c else f"{c['source']} / {c['site'] or 'none'}")
-        lines.append(f"| {name}{'' if s['on_site'] else ' (NOT ON SITE)'} | " + " | ".join(cells) + " |")
-    lines += ["", f"States on the site but not in the source: {report['states_only_on_site'] or 'none'}", "",
-              "### Enrolment answers", ""]
-    for p in probes:
-        lines.append(f"- {p.get('state')}: {p.get('error') or ('Year=' + repr(p['Year']) + ', months ' + json.dumps(p['months'])[:120] + ', parsed: ' + str(p['parsed'])[:80])}")
-    lines += ["", "### Every district and block table: rows checked, rows that differ", ""]
-    for name, e in sorted(report["areas"].items()):
-        lines.append(f"- {name}: {e.get('districts', 0)} districts, {e.get('blocks', 0)} blocks checked; "
-                     f"{len(e.get('differ', []))} differ; {e.get('errors') or e.get('error') or 'no errors'}")
-        for d in e.get("differ", [])[:5]:
-            lines.append(f"  - {d.get('district') or d.get('block')} {d['day']}: source {d['source']} / site {d['site']}")
-    fl = report["flags"]
-    lines += ["", f"### Flags of {fl['month']} against each school's own month: "
-              f"{fl.get('checked', 0)} of {fl.get('schools', fl.get('flags'))} schools checked, "
-              f"{len(fl.get('differ', []))} figures differ. {fl.get('note', '')} {fl.get('errors', [])[:3]}"]
-    for d in fl.get("differ", [])[:15]:
-        lines.append(f"  - {d}")
-    lines += ["", "### National system, all States: source / site", ""]
-    for name, by in sorted(national.items()):
-        lines.append(f"- {name}: " + "; ".join(f"{d} {c['source']} / {c['site'] or 'none'}" for d, c in sorted(by.items())))
-    lines += ["", "### National district tables, every State"]
-    for name, e in sorted(report["national_districts"].items()):
-        lines.append(f"- {name} ({e['day']}): " + (e["error"] if "error" in e else
-                     f"{e['districts']} districts, {len(e['differ'])} differ, on site only: {e['only_on_site'] or 'none'}"))
-        for d in (e.get("differ") or [])[:5]:
+             f"Site's latest day: {site_states['day']}."]
+    if "states" in parts:
+        lines += ["", "### mdmhp State table (schools listed, reported, meals): source / site", "",
+                  "| State | " + " | ".join(d.isoformat() for d in days) + " | site's day |",
+                  "|---|" + "---|" * (len(days) + 1)]
+        for name, s in sorted(report["states"].items()):
+            cells = []
+            for day in [d.isoformat() for d in days] + [site_states["day"]]:
+                c = s["days"].get(day)
+                cells.append("-" if not c else f"{c['source']} / {c['site'] or 'none'}")
+            lines.append(f"| {name}{'' if s['on_site'] else ' (NOT ON SITE)'} | " + " | ".join(cells) + " |")
+        lines += ["", f"States on the site but not in the source: {report['states_only_on_site'] or 'none'}", "",
+                  "### Enrolment answers", ""]
+        for p in probes:
+            lines.append(f"- {p.get('state')}: {p.get('error') or ('Year=' + repr(p['Year']) + ', months ' + json.dumps(p['months'])[:120] + ', parsed: ' + str(p['parsed'])[:80])}")
+        lines += ["", "### Every district and block table: rows checked, rows that differ", ""]
+        for name, e in sorted(report["areas"].items()):
+            lines.append(f"- {name}: {e.get('districts', 0)} districts, {e.get('blocks', 0)} blocks checked; "
+                         f"{len(e.get('differ', []))} differ; {e.get('errors') or e.get('error') or 'no errors'}")
+            for d in e.get("differ", [])[:5]:
+                lines.append(f"  - {d.get('district') or d.get('block')} {d['day']}: source {d['source']} / site {d['site']}")
+        fl = report["flags"]
+        lines += ["", f"### Flags of {fl['month']} against each school's own month: "
+                  f"{fl.get('checked', 0)} of {fl.get('schools', fl.get('flags'))} schools checked, "
+                  f"{len(fl.get('differ', []))} figures differ. {fl.get('note', '')} {fl.get('errors', [])[:3]}"]
+        for d in fl.get("differ", [])[:15]:
             lines.append(f"  - {d}")
-    lines += ["",
-              "", f"Notes: {report['notes'][:20]}"]
-    write(out, "meal", report, lines)
+    if "national" in parts:
+        lines += ["", "### National system, all States: source / site", ""]
+        for name, by in sorted(national.items()):
+            lines.append(f"- {name}: " + "; ".join(f"{d} {c['source']} / {c['site'] or 'none'}" for d, c in sorted(by.items())))
+        lines += ["", "### National district tables, every State"]
+        for name, e in sorted(report["national_districts"].items()):
+            lines.append(f"- {name} ({e['day']}): " + (e["error"] if "error" in e else
+                         f"{e['districts']} districts, {len(e['differ'])} differ, on site only: {e['only_on_site'] or 'none'}"))
+            for d in (e.get("differ") or [])[:5]:
+                lines.append(f"  - {d}")
+    lines += ["", f"Notes: {report['notes'][:20]}"]
+    write(out, "meal" if "states" in parts else "meal-national", report, lines)
     return report
 
 
@@ -457,8 +468,13 @@ def main() -> int:
     ap.add_argument("part", choices=["consent", "meal"])
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--minutes", type=int, default=60)
+    ap.add_argument("--only", choices=["states", "national"],
+                    help="meal: read one source only (the workflow runs the two side by side)")
     a = ap.parse_args()
-    (audit_consent if a.part == "consent" else audit_meal)(a.out, a.minutes)
+    if a.part == "consent":
+        audit_consent(a.out, a.minutes)
+    else:
+        audit_meal(a.out, a.minutes, (a.only,) if a.only else ("states", "national"))
     return 0
 
 
