@@ -9,16 +9,16 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "consent, meal or both"
+        description: "consent, meal, both, or probe (does PARIVESH cache a repeated window?)"
         type: choice
-        options: [both, consent, meal]
+        options: [both, consent, meal, probe]
         default: both
 
 permissions: {}
 
 jobs:
   consent:
-    if: inputs.part != 'meal'
+    if: inputs.part == 'both' || inputs.part == 'consent' || inputs.part == 'probe'
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     permissions:
@@ -57,10 +57,14 @@ jobs:
             --workers 4000 --max-minutes 10 --target 400 || true
           echo "pool: $(wc -l < "$INSTRUMENTS_CACHE_DIR/proxies.txt" 2>/dev/null || echo 0) routes"
       - name: Read PARIVESH and compare with the site
+        if: inputs.part != 'probe'
         run: python -I -X utf8 scripts/audit/source_audit.py consent --out audit --minutes 50
+      - name: Ask repeated register windows
+        if: inputs.part == 'probe'
+        run: python -I -X utf8 scripts/audit/cache_probe.py --out audit
       - name: Summary
         if: always()
-        run: cat audit/consent.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: cat audit/*.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -69,7 +73,7 @@ jobs:
           retention-days: 14
 
   meal:
-    if: inputs.part != 'consent'
+    if: inputs.part == 'both' || inputs.part == 'meal'
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     permissions:
