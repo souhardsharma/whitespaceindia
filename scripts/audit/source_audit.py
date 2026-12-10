@@ -50,8 +50,7 @@ def audit_consent(out: Path, minutes: int) -> dict:
     fresh_site = site_json("/data/instruments/consent/freshness.json")
     index = site_json("/data/instruments/consent/index.json")
     states = index["states"]
-    slugs = sorted(set(states.values()) if isinstance(states, dict)
-                   else {s["slug"] for s in states})
+    slugs = sorted(states)
     site_rows: dict[str, dict] = {}
     site_state_of: dict[str, str] = {}
     previous: list[dict] = []
