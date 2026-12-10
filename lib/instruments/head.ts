@@ -46,10 +46,21 @@ export function applyHead(head: Head, siteUrl: string, doc: Document = document)
   };
 
   const added: HTMLElement[] = [];
-  const canonical = doc.createElement("link");
-  canonical.rel = "canonical";
-  canonical.href = `${siteUrl}${head.path}`;
-  added.push(canonical);
+  // A proposal page arrives with its canonical already written in by the
+  // Pages Function (scripts/cloudflare/proposal_head.mjs); a second copy of
+  // the same link is not added.
+  // One for another proposal (the app moved on from the page it was served
+  // as) is taken out while this head holds, and put back after.
+  const href = `${siteUrl}${head.path}`;
+  const links = [...doc.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]')];
+  const others = links.filter((l) => l.href !== href);
+  for (const l of others) l.remove();
+  if (links.length === others.length) {
+    const canonical = doc.createElement("link");
+    canonical.rel = "canonical";
+    canonical.href = href;
+    added.push(canonical);
+  }
   if (!head.index && !doc.querySelector('meta[name="robots"]')) {
     const noindex = doc.createElement("meta");
     noindex.name = "robots";
@@ -74,5 +85,6 @@ export function applyHead(head: Head, siteUrl: string, doc: Document = document)
     doc.title = previousTitle;
     previous.forEach((content, el) => { el.content = content; });
     for (const el of added) el.remove();
+    for (const l of others) doc.head.appendChild(l);
   };
 }

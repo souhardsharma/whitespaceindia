@@ -199,6 +199,15 @@ async function checkPages() {
   }
   record("public pages and downloads", bad.length === 0, bad.length ? bad.join("; ") : `${expect.length} answered as expected`);
 
+  // A proposal page's HTML names the proposal (scripts/cloudflare/proposal_head.mjs).
+  // Without it every proposal reads as one page to a crawler.
+  const proposal = await http(`${SITE}/instruments/consent/1232987606`);
+  const html = proposal.body?.toString() ?? "";
+  const named = html.includes(`<link rel="canonical" href="${SITE}/instruments/consent/1232987606"/>`)
+    && !html.includes("<title>Proposal | People &amp; Consent</title>");
+  record("proposal page names itself", named,
+    named ? "own title and canonical in the HTML" : `answered ${proposal.status || proposal.error}; the HTML carries the shared title or no canonical`);
+
   const pdf = await http(`${SITE}/api/instruments/consent/export`, {
     method: "POST",
     headers: { "content-type": "application/json", origin: SITE },

@@ -73,8 +73,13 @@ const redirects = [
 fs.writeFileSync(path.join(out, "_redirects"), redirects.join("\n") + "\n");
 
 // Only these paths run a function; everything else is a static asset, which
-// Pages serves without counting a request.
-const dynamic = ["/api/*", "/instruments/consent/latest", "/instruments/consent/feed", "/_be/*"];
+// Pages serves without counting a request. Proposal pages run one so their
+// HTML names the proposal (scripts/cloudflare/proposal_head.mjs); matched by
+// first digit, like the _redirects rules above.
+const dynamic = [
+  "/api/*", "/instruments/consent/latest", "/instruments/consent/feed", "/_be/*",
+  ..."0123456789".split("").map((d) => `/instruments/consent/${d}*`),
+];
 fs.writeFileSync(
   path.join(out, "_routes.json"),
   JSON.stringify({ version: 1, include: dynamic, exclude: ["/api/news"] }, null, 2),
