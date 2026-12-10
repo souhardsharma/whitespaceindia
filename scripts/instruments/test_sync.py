@@ -220,6 +220,33 @@ def test_withdrawn(tmp: Path) -> None:
     check("too many missing at once drops none", len(held()) == 1000 and m["withdrawn_held_back"] == 400, m["withdrawn_held_back"])
 
 
+def test_quiet_corrections(tmp: Path) -> None:
+    """A row whose status and dates stand still still carries the register's text.
+
+    PARIVESH corrects a proponent's name, a proposal number, a category or a
+    certificate link without moving any of CHANGE_FIELDS. The merge kept the
+    cached row whenever those fields agreed, so on 2026-12-10 86 proposals
+    were published with text the register no longer held.
+    """
+    import json
+    print("\na correction that moves no change field still reaches the cache")
+    cache = tmp / "cache"
+    (cache / "parivesh").mkdir(parents=True, exist_ok=True)
+    reg = cache / "parivesh" / "all_records.json"
+    old = {"proposal_id": "P1", "id": 11, "proposalStatus": "EC Granted", "app_updated_on": "1",
+           "nameOfUserAgency": "NILKANTH FERRO LIMITED", "certificate_url": ""}
+    reg.write_text(json.dumps([old]), encoding="utf-8")
+    new = dict(old, nameOfUserAgency="M/S NILKANTH FERRO LIMITED",
+               certificate_url="https://parivesh.nic.in/certificates/x.pdf")
+    m = SY.merge(cache, [new], sector_stats={"A": {"records": 1}})
+    held = json.loads(reg.read_text(encoding="utf-8"))[0]
+    check("the corrected text is what the cache holds",
+          held["nameOfUserAgency"] == new["nameOfUserAgency"]
+          and held["certificate_url"] == new["certificate_url"], held)
+    check("and it is not counted as a moved proposal (no forms re-read for it)",
+          m["unchanged"] == 1 and m["updated"] == 0 and m["changed_ids"] == [], m)
+
+
 def test_promote(tmp: Path) -> None:
     print("\na candidate replaces the published data whole, or not at all")
     pub = tmp / "public" / "consent"
@@ -1004,6 +1031,8 @@ def main() -> int:
         test_stamp_is_not_written_without_a_read(Path(d))
     with tempfile.TemporaryDirectory() as d:
         test_withdrawn(Path(d))
+    with tempfile.TemporaryDirectory() as d:
+        test_quiet_corrections(Path(d))
     with tempfile.TemporaryDirectory() as d:
         test_promote(Path(d))
     with tempfile.TemporaryDirectory() as d:

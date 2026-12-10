@@ -688,7 +688,11 @@ def merge(cache: Path, delta: list[dict], read_something: bool = True,
         elif any(prior.get(k) != rec.get(k) for k in CHANGE_FIELDS):
             updated += 1
         else:
+            # Not moved, but the register still corrects names, numbers,
+            # categories and certificate links without touching
+            # CHANGE_FIELDS: keep what it says now, re-read no forms for it.
             unchanged += 1
+            by_id[pid] = rec
             continue
         # UPDATED rows only. A proposal seen for the first time is fetched by
         # the "new" pass, which exists for exactly that - queueing it here as
