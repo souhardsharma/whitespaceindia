@@ -1,0 +1,116 @@
+name: Source audit
+
+# Reads both instruments' sources afresh and compares them with what the
+# live site serves, State by State. Nothing is published or committed; the
+# comparison is the job summary and an artifact. Each job joins its sync's
+# concurrency group, so the source is never read by two runs at once.
+
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: "consent, meal or both"
+        type: choice
+        options: [both, consent, meal]
+        default: both
+
+permissions: {}
+
+jobs:
+  consent:
+    if: inputs.part != 'meal'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: instruments-sync
+      cancel-in-progress: false
+    env:
+      INSTRUMENTS_CACHE_DIR: ${{ github.workspace }}/.instruments-cache
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Restore the route pool (read-only)
+        continue-on-error: true
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .instruments-cache
+          key: instruments-cache-routes-for-audit
+          restore-keys: |
+            instruments-cache-
+      - name: Build the pool of Indian routes
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          pip install --require-hashes -r requirements.txt
+          mkdir -p "$INSTRUMENTS_CACHE_DIR"
+          # Only the routes are wanted: nothing the nightly run read is used.
+          find "$INSTRUMENTS_CACHE_DIR" -mindepth 1 -maxdepth 1 ! -name proxies.txt -exec rm -rf {} +
+          python -I -X utf8 scripts/instruments/refresh_proxies.py --out "$INSTRUMENTS_CACHE_DIR/proxies.txt" \
+            --workers 4000 --max-minutes 10 --target 400 || true
+          echo "pool: $(wc -l < "$INSTRUMENTS_CACHE_DIR/proxies.txt" 2>/dev/null || echo 0) routes"
+      - name: Read PARIVESH and compare with the site
+        run: python -I -X utf8 scripts/audit/source_audit.py consent --out audit --minutes 50
+      - name: Summary
+        if: always()
+        run: cat audit/consent.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: source-audit-consent
+          path: audit
+          retention-days: 14
+
+  meal:
+    if: inputs.part != 'consent'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: meal-claims-sync
+      cancel-in-progress: false
+    env:
+      EDUCATION_CACHE_DIR: ${{ github.workspace }}/.education-cache
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Restore the route pool (read-only)
+        continue-on-error: true
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .education-cache
+          key: meal-routes-for-audit
+          restore-keys: |
+            meal-routes-
+      - name: Build the pool of Indian routes
+        continue-on-error: true
+        timeout-minutes: 18
+        run: |
+          pip install --require-hashes -r requirements.txt
+          python -I -X utf8 scripts/education/refresh_pool.py ams --workers 1500 --max-minutes 12 --target 300 || true
+          echo "pool: $(wc -l < "$EDUCATION_CACHE_DIR/pools/ams.txt" 2>/dev/null || echo 0) routes"
+      - name: Read the meal sources and compare with the site
+        run: python -I -X utf8 scripts/audit/source_audit.py meal --out audit --minutes 45
+      - name: Summary
+        if: always()
+        run: cat audit/meal.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: source-audit-meal
+          path: audit
+          retention-days: 14
