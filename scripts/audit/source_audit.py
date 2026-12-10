@@ -42,10 +42,14 @@ def norm(name: str) -> str:
 
 # ------------------------------------------------------------- consent
 
+# Every field a published proposal takes straight from the register row.
+FIELDS = ("no", "name", "agency", "sector", "cat", "status", "date", "auth", "cert")
+
 def audit_consent(out: Path, minutes: int) -> dict:
     sys.path.insert(0, str(ROOT / "scripts" / "instruments"))
     import sync as S          # noqa: E402 - the register reader the site uses
     import build_data as B    # noqa: E402
+    from privacy import scrub_contact  # noqa: E402
 
     fresh_site = site_json("/data/instruments/consent/freshness.json")
     index = site_json("/data/instruments/consent/index.json")
@@ -59,8 +63,13 @@ def audit_consent(out: Path, minutes: int) -> dict:
         f = {k: i for i, k in enumerate(shard["fields"])}
         for row in shard["rows"]:
             pid = str(row[f["id"]])
+            auth = row[f["auth"]]
             site_rows[pid] = {"status": shard["statuses"][row[f["status"]]],
-                              "date": row[f["date"]], "state": shard["state"]}
+                              "date": row[f["date"]], "state": shard["state"],
+                              "no": row[f["no"]], "name": row[f["name"]], "agency": row[f["agency"]],
+                              "sector": shard["sectors"][row[f["sector"]]], "cat": row[f["cat"]],
+                              "auth": shard["authorities"][auth] if auth is not None else None,
+                              "cert": (shard["certPrefix"] + row[f["cert"]]) if row[f["cert"]] else ""}
             site_state_of[pid] = shard["state"]
             previous.append({"sector": shard["sectors"][row[f["sector"]]],
                              "dateOfSubmission": row[f["date"]]})
@@ -76,9 +85,16 @@ def audit_consent(out: Path, minutes: int) -> dict:
         if status in B.EXCLUDED_STATUSES:
             continue
         pid = str(rec.get("proposal_id"))
+        cert = rec.get("certificate_url") or ""
+        auth = rec.get("issuing_authority") or None
         src[pid] = {"status": status, "state": (rec.get("state") or "").strip(),
                     "date": (rec.get("dateOfSubmission") or "")[:10],
-                    "upd": rec.get("app_updated_on") or ""}
+                    "upd": rec.get("app_updated_on") or "",
+                    "no": rec.get("proposalNo"), "name": scrub_contact(rec.get("projectName"))[0],
+                    "agency": scrub_contact(rec.get("nameOfUserAgency"))[0],
+                    "sector": rec.get("sector") or "", "cat": rec.get("category"),
+                    "auth": auth if auth in B.AUTHORITIES else None,
+                    "cert": cert if cert.startswith(B.CERT_PREFIX) else ""}
 
     def after_read(text: str) -> bool:
         try:
@@ -90,6 +106,7 @@ def audit_consent(out: Path, minutes: int) -> dict:
         return when >= read_at
 
     per_state = defaultdict(Counter)
+    field_counts: Counter = Counter()
     missing, extra, moved = [], [], []
     for pid, s in src.items():
         st = s["state"].upper()
@@ -99,11 +116,20 @@ def audit_consent(out: Path, minutes: int) -> dict:
             per_state[st]["missing_since_read" if late else "missing"] += 1
             if not late:
                 missing.append({"id": pid, **s})
-        elif site_rows[pid]["status"].strip().lower() != s["status"].lower():
+        else:
+            site = site_rows[pid]
+            fields = [k for k in FIELDS if (site[k] or "") != (s[k] or "")]
+            if site["state"].upper() != st:
+                fields.append("state")
+            if not fields:
+                continue
             late = after_read(s["upd"])
-            per_state[st]["status_changed_since_read" if late else "status_differs"] += 1
+            per_state[st]["changed_since_read" if late else "fields_differ"] += 1
+            for k in fields:
+                field_counts[(k, late)] += 1
             if not late:
-                moved.append({"id": pid, "site": site_rows[pid]["status"], **s})
+                moved.append({"id": pid, "fields": {k: [site.get(k), s.get(k) if k != "state" else st] for k in fields},
+                              "upd": s["upd"]})
     for pid, r in site_rows.items():
         per_state[r["state"].upper()]["site"] += 1
         if pid not in src and not failed:
@@ -117,7 +143,8 @@ def audit_consent(out: Path, minutes: int) -> dict:
         "states": {k: dict(v) for k, v in sorted(per_state.items())},
         "missing": missing[:500], "missing_count": len(missing),
         "not_in_source": extra[:500], "not_in_source_count": len(extra),
-        "status_differs": moved[:500], "status_differs_count": len(moved),
+        "fields_differ": moved[:1000], "fields_differ_count": len(moved),
+        "field_counts": {f"{k}{' (changed since read)' if late else ''}": n for (k, late), n in field_counts.items()},
     }
     lines = [f"## People & Consent against PARIVESH, read {started:%Y-%m-%d %H:%M} UTC",
              f"Site last read the register at {fresh_site['checked_at']}.",
@@ -125,12 +152,14 @@ def audit_consent(out: Path, minutes: int) -> dict:
              f"Sectors that could not be read: {len(failed)} {failed or ''}",
              f"Missing from the site (filed before its read): {len(missing)}; "
              f"on the site but not in the source: {len(extra)}; "
-             f"status differs (not explained by a later change): {len(moved)}.", "",
-             "| State | source | site | missing | not in source | status differs | newer than site's read |",
+             f"fields differ (not explained by a later change): {len(moved)}.",
+             f"Fields compared on every proposal: {', '.join(FIELDS)}, state. "
+             f"Differences by field: {report['field_counts'] or 'none'}", "",
+             "| State | source | site | missing | not in source | fields differ | newer than site's read |",
              "|---|---|---|---|---|---|---|"]
     for st, c in sorted(per_state.items()):
         lines.append(f"| {st} | {c['source']} | {c['site']} | {c['missing']} | {c['not_in_source']} | "
-                     f"{c['status_differs']} | {c['missing_since_read'] + c['status_changed_since_read']} |")
+                     f"{c['fields_differ']} | {c['missing_since_read'] + c['changed_since_read']} |")
     write(out, "consent", report, lines)
     return report
 
@@ -148,7 +177,7 @@ def audit_meal(out: Path, minutes: int) -> dict:
     samples = out / "samples"
     samples.mkdir(parents=True, exist_ok=True)
     deadline = time.time() + minutes * 60
-    host = RD.Host(budget=600, deadline=deadline, relay=SY.indian_route)
+    host = RD.Host(budget=MEAL_BUDGET, deadline=deadline, relay=SY.indian_route)
     today = dt.datetime.now(IST).date()
     days = [today - dt.timedelta(days=n) for n in (1, 2, 3)]
 
@@ -207,6 +236,12 @@ def audit_meal(out: Path, minutes: int) -> dict:
             probes.append({"state": s["name"], "error": f"{type(e).__name__}: {e}"})
     report["enrolment_probes"] = probes
 
+    # 3. Every district and block table, on the day the site shows for it
+    report["areas"] = compare_areas(host, site_states, deadline)
+
+    # 4. Every flag of this month against the school's own month on the source
+    report["flags"] = compare_flags(host, site_states["day"], deadline)
+
     # 3. The national system: every State's row, and Delhi's district table
     nat = site_json("/data/instruments/meal-claims/national.json")
     nat_days = {norm(s["name"]): {d[0]: d for d in s["series"]} for s in nat["states"]}
@@ -236,21 +271,36 @@ def audit_meal(out: Path, minutes: int) -> dict:
         except Exception as e:  # noqa: BLE001 - a lost route: try another
             report["notes"].append(f"national attempt {attempt}: {type(e).__name__}: {e}")
     report["national"] = national
-    for name in ("Delhi", "Goa", "Assam"):
-        for attempt in range(4):
-            flow = new_flow()
+    # Every State's district table, on the day the site shows its districts
+    report["national_districts"] = {}
+    flow = None
+    for st in nat["states"]:
+        name, day = st["name"], st.get("district_day")
+        if not day:
+            continue
+        mine = {norm(d["name"]): d for d in st.get("districts") or []}
+        for attempt in range(3):
+            flow = flow or new_flow()
             if flow is None:
                 break
             try:
-                page = flow.districts(days[0], name)
-                report.setdefault("national_districts", {})[name] = {
-                    "rows": len(page["rows"]), "names": [r["name"] for r in page["rows"]]}
-                (samples / f"ams_{norm(name)}_ok.html").write_text(last_body[0], encoding="utf-8")
+                page = flow.districts(dt.date.fromisoformat(day), name)
+                diffs = []
+                for r in page["rows"]:
+                    got = mine.get(norm(r["name"]))
+                    want = [r[k] for k in AREA_KEYS_AMS]
+                    have = [got.get(k) for k in AREA_KEYS_AMS] if got else None
+                    if have != want:
+                        diffs.append({"district": r["name"], "source": want, "site": have})
+                only_site = sorted(set(mine) - {norm(r["name"]) for r in page["rows"]})
+                report["national_districts"][name] = {"day": day, "districts": len(page["rows"]),
+                                                      "differ": diffs, "only_on_site": only_site}
                 break
-            except Exception as e:  # noqa: BLE001
-                report.setdefault("national_districts", {})[name] = {"error": f"{type(e).__name__}: {e}"}
+            except Exception as e:  # noqa: BLE001 - a lost route or an unreadable page
+                report["national_districts"][name] = {"day": day, "error": f"{type(e).__name__}: {e}"}
                 if last_body:
                     (samples / f"ams_{norm(name)}_unreadable.html").write_text(last_body[0], encoding="utf-8")
+                flow = None
     report["requests"] = {"mdmhp": host.sent}
 
     lines = [f"## Meal Claims Check against the sources, read {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M} UTC",
@@ -267,13 +317,125 @@ def audit_meal(out: Path, minutes: int) -> dict:
               "### Enrolment answers", ""]
     for p in probes:
         lines.append(f"- {p.get('state')}: {p.get('error') or ('Year=' + repr(p['Year']) + ', months ' + json.dumps(p['months'])[:120] + ', parsed: ' + str(p['parsed'])[:80])}")
+    lines += ["", "### Every district and block table: rows checked, rows that differ", ""]
+    for name, e in sorted(report["areas"].items()):
+        lines.append(f"- {name}: {e.get('districts', 0)} districts, {e.get('blocks', 0)} blocks checked; "
+                     f"{len(e.get('differ', []))} differ; {e.get('errors') or e.get('error') or 'no errors'}")
+        for d in e.get("differ", [])[:5]:
+            lines.append(f"  - {d.get('district') or d.get('block')} {d['day']}: source {d['source']} / site {d['site']}")
+    fl = report["flags"]
+    lines += ["", f"### Flags of {fl['month']} against each school's own month: "
+              f"{fl.get('checked', 0)} of {fl.get('schools', fl.get('flags'))} schools checked, "
+              f"{len(fl.get('differ', []))} figures differ. {fl.get('note', '')} {fl.get('errors', [])[:3]}"]
+    for d in fl.get("differ", [])[:15]:
+        lines.append(f"  - {d}")
     lines += ["", "### National system, all States: source / site", ""]
     for name, by in sorted(national.items()):
         lines.append(f"- {name}: " + "; ".join(f"{d} {c['source']} / {c['site'] or 'none'}" for d, c in sorted(by.items())))
-    lines += ["", f"National district tables: {json.dumps(report.get('national_districts', {}))[:1500]}",
+    lines += ["", "### National district tables, every State"]
+    for name, e in sorted(report["national_districts"].items()):
+        lines.append(f"- {name} ({e['day']}): " + (e["error"] if "error" in e else
+                     f"{e['districts']} districts, {len(e['differ'])} differ, on site only: {e['only_on_site'] or 'none'}"))
+        for d in (e.get("differ") or [])[:5]:
+            lines.append(f"  - {d}")
+    lines += ["",
               "", f"Notes: {report['notes'][:20]}"]
     write(out, "meal", report, lines)
     return report
+
+
+# Every flagged school of the month is one request: about 1,550 in December,
+# with the area tables about 2,000, inside the 5,000 a night the sync may send.
+MEAL_BUDGET = 2600
+AREA_KEYS = ("schools", "enr_filed", "enrolled", "reported", "meals")
+AREA_KEYS_AMS = ("schools", "reported", "enrolled", "meals")
+
+
+def compare_areas(host, site_states: dict, deadline: float) -> dict:
+    """Each State's district table and each district's block table, read from
+    the source for the day the site shows, compared row by row."""
+    out: dict = {}
+    for st_row in site_states["states"]:
+        st = st_row["st"]
+        try:
+            state = site_json(f"/data/instruments/meal-claims/state/{st}.json")
+        except Exception as e:  # noqa: BLE001
+            out[st_row["name"]] = {"error": f"site file: {e}"}
+            continue
+        entry = out.setdefault(st_row["name"], {"districts": 0, "blocks": 0, "differ": [], "errors": []})
+        by_day: dict[str, list] = defaultdict(list)
+        for d in state["districts"]:
+            by_day[d["day"]].append(d)
+        for day, mine in by_day.items():
+            if time.time() > deadline:
+                entry["errors"].append("out of time")
+                break
+            try:
+                rows = {r["code"]: r for r in host.districts(st, dt.date.fromisoformat(day))}
+            except Exception as e:  # noqa: BLE001
+                entry["errors"].append(f"districts {day}: {type(e).__name__}: {e}")
+                continue
+            for d in mine:
+                entry["districts"] += 1
+                src = rows.get(d["dc"])
+                want = [src[k] for k in AREA_KEYS] if src else None
+                have = [d[k] for k in AREA_KEYS]
+                if want != have:
+                    entry["differ"].append({"district": d["name"], "day": day, "source": want, "site": have})
+                for b_day in sorted({b["day"] for b in d["blocks"]}):
+                    try:
+                        brows = {r["code"]: r for r in host.blocks(st, d["dc"], dt.date.fromisoformat(b_day))}
+                    except Exception as e:  # noqa: BLE001
+                        entry["errors"].append(f"blocks {d['dc']} {b_day}: {type(e).__name__}: {e}")
+                        continue
+                    for b in d["blocks"]:
+                        if b["day"] != b_day:
+                            continue
+                        entry["blocks"] += 1
+                        src = brows.get(b["bc"])
+                        want = [src[k] for k in AREA_KEYS] if src else None
+                        have = [b[k] for k in AREA_KEYS]
+                        if want != have:
+                            entry["differ"].append({"block": f"{d['name']} / {b['name']}", "day": b_day,
+                                                    "source": want, "site": have})
+    return out
+
+
+def compare_flags(host, site_day: str, deadline: float) -> dict:
+    """The meals each flag of the site's month quotes, against the same
+    school's month as the source serves it now (only the current month is
+    served, so earlier months cannot be checked this way)."""
+    import csv
+    import io
+    month = site_day[:7]
+    req = urllib.request.Request(f"{SITE}/data/instruments/meal-claims/flags/{month}.csv",
+                                 headers={"User-Agent": "whitespace-source-audit"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        rows = list(csv.DictReader(io.StringIO(r.read().decode("utf-8"))))
+    if dt.datetime.now(IST).strftime("%Y-%m") != month:
+        return {"month": month, "note": "the source serves only the current month", "flags": len(rows)}
+    by_school: dict[tuple, list] = defaultdict(list)
+    for row in rows:
+        if row["still_stands"] == "yes":
+            by_school[(row["school_code"], row["shift"])].append(row)
+    checked, differ, errors = 0, [], []
+    for (code, shift), flags in by_school.items():
+        if time.time() > deadline or not host.can_send():
+            errors.append(f"stopped with {len(by_school) - checked} schools unchecked")
+            break
+        try:
+            m = host.school_month(code[:2], code, shift)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"{code}-{shift}: {type(e).__name__}: {e}")
+            continue
+        checked += 1
+        for f in flags:
+            day = int(f["date"][8:])
+            served = m["meals"][day - 1] if day <= len(m["meals"]) else None
+            if f["meals_reported"] and served != int(f["meals_reported"]):
+                differ.append({"school": f"{code}-{shift}", "date": f["date"], "flag": f["flag"],
+                               "site_meals": int(f["meals_reported"]), "source_meals": served})
+    return {"month": month, "schools": len(by_school), "checked": checked, "differ": differ, "errors": errors[:30]}
 
 
 def _try(fn, body):

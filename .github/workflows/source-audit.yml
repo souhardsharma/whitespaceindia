@@ -75,7 +75,7 @@ jobs:
   meal:
     if: inputs.part == 'both' || inputs.part == 'meal'
     runs-on: ubuntu-26.04
-    timeout-minutes: 90
+    timeout-minutes: 150
     permissions:
       contents: read
       actions: read
@@ -108,7 +108,7 @@ jobs:
           python -I -X utf8 scripts/education/refresh_pool.py ams --workers 1500 --max-minutes 12 --target 300 || true
           echo "pool: $(wc -l < "$EDUCATION_CACHE_DIR/pools/ams.txt" 2>/dev/null || echo 0) routes"
       - name: Read the meal sources and compare with the site
-        run: python -I -X utf8 scripts/audit/source_audit.py meal --out audit --minutes 45
+        run: python -I -X utf8 scripts/audit/source_audit.py meal --out audit --minutes 100
       - name: Summary
         if: always()
         run: cat audit/meal.md >> "$GITHUB_STEP_SUMMARY" || true
