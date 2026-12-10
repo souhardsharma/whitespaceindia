@@ -12,6 +12,7 @@ are answers the host gave, saved with nothing but counts, codes and names.
 from __future__ import annotations
 
 import datetime as dt
+import json
 import sys
 from pathlib import Path
 
@@ -107,6 +108,21 @@ def test_the_friday_off_madrassa() -> None:
     pattern = FL.weekday_pattern(series, upto)
     check("it rests on Fridays", pattern[4][0] == 0 and pattern[4][1] == 2, pattern[4])
     check("it serves on Sundays", pattern[6][0] == pattern[6][1] == 3, pattern[6])
+
+
+def test_an_answer_without_a_year() -> None:
+    print("an enrolment or month answer with no year")
+    for name, parse, body in (
+            ("enrolment", RD.parse_enrolment, json.dumps({"Year": None, "ListYearMonths": []})),
+            ("month", RD.parse_month, json.dumps({"Year": None, "MonthName": "December",
+                                                  "ListDayNo": [1], "ListMDMServed": [0]}))):
+        try:
+            parse(body)
+            check(f"the {name} answer with Year null is refused", False, "parsed")
+        except ValueError:
+            check(f"the {name} answer with Year null is unreadable, not a crash", True)
+        except Exception as e:  # noqa: BLE001
+            check(f"the {name} answer with Year null is unreadable, not a crash", False, repr(e))
 
 
 def test_the_one_day_spike() -> None:
@@ -216,6 +232,7 @@ def main() -> int:
                test_masking_spares_codes,
                test_over_enrolment,
                test_the_friday_off_madrassa,
+               test_an_answer_without_a_year,
                test_the_one_day_spike,
                test_a_report_cannot_vouch_for_itself,
                test_a_break_or_a_holiday_is_not_a_weekly_rest,

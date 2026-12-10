@@ -254,6 +254,18 @@ def parse_schools(body: str) -> list[dict]:
     return out
 
 
+def year_of(j: dict) -> int:
+    """The answer's Year; an answer without one is unreadable, never a crash.
+
+    The enrolment answer has come back with "Year": null (seen from
+    2026-12-09), and int(None) ended the night's month pass.
+    """
+    year = str(j.get("Year") if j.get("Year") is not None else "")
+    if not re.fullmatch(r"\d{4}", year):
+        raise ValueError(f"year not understood: {j.get('Year')!r}")
+    return int(year)
+
+
 def parse_month(body: str) -> dict:
     """{year, month, meals: [per day of month]} of one school's current month."""
     j = json.loads(body)
@@ -263,7 +275,7 @@ def parse_month(body: str) -> dict:
     days, served = j.get("ListDayNo") or [], j.get("ListMDMServed") or []
     if len(days) != len(served) or days != list(range(1, len(days) + 1)):
         raise ValueError("month series not understood")
-    return {"year": int(j["Year"]), "month": MONTHS.index(name) + 1,
+    return {"year": year_of(j), "month": MONTHS.index(name) + 1,
             "meals": [int(x) for x in served],
             "attendance_recorded": str(j.get("RecordStudentAttendance") or "N") == "Y"}
 
@@ -276,7 +288,7 @@ def parse_enrolment(body: str) -> dict:
     for name in MONTHS:
         v = got.get(name, "N")
         months.append(int(v) if re.fullmatch(r"\d+", v) else None)
-    return {"year": int(j["Year"]), "months": months}
+    return {"year": year_of(j), "months": months}
 
 
 def parse_holidays(body: str) -> list[dict]:
