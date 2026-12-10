@@ -176,6 +176,50 @@ def test_stamp_is_not_written_without_a_read(tmp: Path) -> None:
           len(recs) == 1 and recs[0]["proposal_id"] == "P1", str(recs)[:80])
 
 
+def test_withdrawn(tmp: Path) -> None:
+    """A proposal the register stops listing leaves the cache, carefully.
+
+    The merge only ever added and replaced rows, so 68 proposals PARIVESH no
+    longer listed were still published on 2026-12-10 with their old status.
+    """
+    import json
+    print("\na proposal two full sweeps did not return is dropped")
+    cache = tmp / "cache"
+    (cache / "parivesh").mkdir(parents=True, exist_ok=True)
+    reg = cache / "parivesh" / "all_records.json"
+
+    def row(pid, sector):
+        return {"proposal_id": pid, "sector": sector, "proposalStatus": "X", "app_updated_on": "1"}
+
+    def held():
+        return sorted(r["proposal_id"] for r in json.loads(reg.read_text(encoding="utf-8")))
+
+    reg.write_text(json.dumps([row(1, "A"), row(2, "A"), row(3, "B")]), encoding="utf-8")
+    ok = {"A": {"records": 1}, "B": {"records": 1}}
+    m = SY.merge(cache, [row(1, "A")], sector_stats={"A": {"records": 1}, "B": {"error": "x"}}, full_sweep=True)
+    check("one sweep's silence drops nothing", held() == [1, 2, 3] and m["withdrawn"] == [], held())
+    check("a failed sector's rows are not counted as missing",
+          json.loads((cache / "parivesh" / SY.NOT_RETURNED).read_text(encoding="utf-8")) == [2])
+
+    m = SY.merge(cache, [row(1, "A"), row(3, "B")], sector_stats=ok, full_sweep=True)
+    check("the second full sweep in a row drops it", held() == [1, 3] and m["withdrawn"] == [2], held())
+    check("and the count closes", m["before"] + m["added"] - len(m["withdrawn"]) == m["after"], m)
+
+    reg.write_text(json.dumps([row(2, "A")] + json.loads(reg.read_text(encoding="utf-8"))), encoding="utf-8")
+    SY.merge(cache, [row(1, "A"), row(3, "B")], sector_stats=ok, full_sweep=True)
+    check("a row the seed puts back goes again the next night", held() == [1, 3], held())
+
+    reg.write_text(json.dumps([row(1, "A"), row(2, "A"), row(3, "B")]), encoding="utf-8")
+    SY.merge(cache, [row(1, "A")], sector_stats=ok, full_sweep=False)
+    SY.merge(cache, [row(1, "A")], sector_stats=ok, full_sweep=False)
+    check("a targeted catch-up never drops anything", held() == [1, 2, 3], held())
+
+    reg.write_text(json.dumps([row(i, "A") for i in range(1000)]), encoding="utf-8")
+    (cache / "parivesh" / SY.NOT_RETURNED).write_text(json.dumps(list(range(600, 1000))), encoding="utf-8")
+    m = SY.merge(cache, [row(i, "A") for i in range(600)], sector_stats={"A": {"records": 600}}, full_sweep=True)
+    check("too many missing at once drops none", len(held()) == 1000 and m["withdrawn_held_back"] == 400, m["withdrawn_held_back"])
+
+
 def test_promote(tmp: Path) -> None:
     print("\na candidate replaces the published data whole, or not at all")
     pub = tmp / "public" / "consent"
@@ -958,6 +1002,8 @@ def main() -> int:
     test_reread_queue()
     with tempfile.TemporaryDirectory() as d:
         test_stamp_is_not_written_without_a_read(Path(d))
+    with tempfile.TemporaryDirectory() as d:
+        test_withdrawn(Path(d))
     with tempfile.TemporaryDirectory() as d:
         test_promote(Path(d))
     with tempfile.TemporaryDirectory() as d:

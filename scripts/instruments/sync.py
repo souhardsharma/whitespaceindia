@@ -618,13 +618,54 @@ def fetch_forest(cache: Path, deadline: float | None = None) -> dict:
     return stats
 
 
+# A full sweep that read a sector whole returns every proposal the register
+# still lists in it, so a held row it did not return has left the register
+# (withdrawn before appraisal, or removed). On 2026-12-10, 68 such proposals
+# were still published with their old status. A sector passes its sweep up to
+# 2% short (SECTOR_KEEP_SHARE), so one sweep's silence is not enough: a
+# proposal goes only when two full sweeps in a row did not return it, and only
+# up to this many rows or this share of the register, past which the answers
+# are more likely short than the register smaller, and nothing goes.
+WITHDRAWN_MAX_ROWS = 300
+WITHDRAWN_MAX_SHARE = 0.005
+NOT_RETURNED = "not_returned.json"
+
+
+def withdrawn(held: dict, returned: set, whole: set) -> list:
+    """Held proposal ids a full sweep did not return, in sectors it read whole."""
+    return [pid for pid, r in held.items()
+            if pid not in returned and r.get("sector") in whole]
+
+
 def merge(cache: Path, delta: list[dict], read_something: bool = True,
-          sector_stats: dict | None = None) -> dict:
-    """Merge delta into the cached register, replacing changed records."""
+          sector_stats: dict | None = None, full_sweep: bool = False) -> dict:
+    """Merge delta into the cached register, replacing changed records.
+
+    With `full_sweep`, a held proposal that this sweep and the previous full
+    sweep both left out, in sectors read without error, is dropped
+    (`withdrawn`), within WITHDRAWN_MAX_*.
+    """
     path = cache / "parivesh" / "all_records.json"
     existing = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
     by_id = {r.get("proposal_id"): r for r in existing}
     before = len(by_id)
+    gone: list = []
+    gone_held_back = 0
+    missed: list | None = None
+    if full_sweep and read_something and sector_stats:
+        whole = {n for n, st in sector_stats.items() if "error" not in st}
+        missed = withdrawn(by_id, {r.get("proposal_id") for r in delta}, whole)
+        try:
+            earlier = set(json.loads((cache / "parivesh" / NOT_RETURNED).read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            earlier = set()
+        gone = [pid for pid in missed if pid in earlier]
+        if len(gone) > WITHDRAWN_MAX_ROWS and len(gone) > before * WITHDRAWN_MAX_SHARE:
+            log(f"::warning::{len(gone):,} held proposals were left out of two full sweeps in a "
+                f"row; over the limit, so none is dropped tonight")
+            gone_held_back, gone = len(gone), []
+        for pid in gone:
+            del by_id[pid]
 
     added = updated = unchanged = 0
     changed_ids: list = []
@@ -667,10 +708,14 @@ def merge(cache: Path, delta: list[dict], read_something: bool = True,
         # the one thing that check exists to detect.
         return {"before": before, "after": len(merged), "added": added,
                 "updated": updated, "unchanged": unchanged,
-                "changed_ids": changed_ids}
+                "changed_ids": changed_ids, "withdrawn": [], "withdrawn_held_back": 0}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(merged, separators=(",", ":"), ensure_ascii=False),
                     encoding="utf-8")
+    if missed is not None:
+        # Everything this sweep left out, dropped tonight or not: the nightly
+        # seed merge puts a dropped row back, and it must go again tomorrow.
+        (cache / "parivesh" / NOT_RETURNED).write_text(json.dumps(missed), encoding="utf-8")
 
     # Record WHEN the register was read. build_data reads this to date the
     # source in meta.json and to measure how long open proposals have been
@@ -696,13 +741,14 @@ def merge(cache: Path, delta: list[dict], read_something: bool = True,
     stamps["merged_records"] = len(merged)
     stamp_path.write_text(json.dumps(stamps, indent=2), encoding="utf-8")
 
-    # before + added == after, and the rows this sweep did NOT return (still
-    # held, never deleted) close the count: not_returned = before - updated -
-    # unchanged. Without it the published tallies did not add up.
+    # before + added - withdrawn == after, and the rows this sweep did NOT
+    # return and still holds (a failed sector's, or a targeted catch-up's)
+    # close the count: not_returned = before - withdrawn - updated - unchanged.
     return {"before": before, "after": len(merged), "added": added,
             "updated": updated, "unchanged": unchanged,
-            "not_returned": before - updated - unchanged,
-            "changed_ids": changed_ids}
+            "not_returned": before - len(gone) - updated - unchanged,
+            "changed_ids": changed_ids, "withdrawn": gone,
+            "withdrawn_held_back": gone_held_back}
 
 
 def queue_rereads(pending: dict, moved, fetchers=("caf", "history")) -> dict:
@@ -1173,10 +1219,11 @@ def main() -> None:
 
     merge_stats = merge(cache, delta,
                         read_something=len(failed_sectors) < len(SECTORS),
-                        sector_stats=sector_stats)
+                        sector_stats=sector_stats, full_sweep=not since)
     log(f"register merged: {merge_stats['before']:,} -> {merge_stats['after']:,} "
         f"(+{merge_stats['added']:,} new, {merge_stats['updated']:,} updated, "
-        f"{merge_stats['unchanged']:,} unchanged)")
+        f"{merge_stats['unchanged']:,} unchanged, "
+        f"{len(merge_stats['withdrawn']):,} no longer in the register)")
 
     # Both per-proposal sources, not just one. The register says a proposal
     # moved; the CAF says where it is; the appraisal history says how long it
