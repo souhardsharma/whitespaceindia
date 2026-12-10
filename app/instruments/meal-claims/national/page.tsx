@@ -61,6 +61,10 @@ export default function MealNational() {
     meals: sumOf(nat.states, "meals"),
   };
   const withDistricts = nat.states.filter((s) => s.districts.length);
+  const noDistricts = nat.states.filter((s) => !s.districts.length);
+  // The host answers some States' district tables with its own error page (ams.SourceError).
+  const failingThere = noDistricts.filter((s) => (s.district_errors ?? 0) > 0);
+  const notYetRead = noDistricts.filter((s) => !(s.district_errors ?? 0));
   const selfDisagree = nat.states.flatMap((s) => (s.district_sum ? [{ s, sum: s.district_sum }] : []));
   // Read before the day's late returns were in (ams_sync.SETTLED_AFTER_DAYS).
   const filling = Boolean(nat.day && nat.read_at
@@ -318,8 +322,15 @@ export default function MealNational() {
                   Every State&rsquo;s district table is asked for each night,
                   and one whose read failed or ran out of time can be a day or
                   two older than the table above. Each State&rsquo;s table states the day it is for.{" "}
-                  {withDistricts.length < nat.states.length
-                    ? `${count(withDistricts.length)} of ${count(nat.states.length)} States and Union Territories have been read at district level so far.`
+                  {noDistricts.length
+                    ? `${count(withDistricts.length)} of ${count(nat.states.length)} States and Union Territories have a district table here.`
+                    : ""}
+                  {failingThere.map((s) => {
+                    const days = s.district_errors ?? 0;
+                    return ` When ${s.name}\u2019s district table is asked for, the national system sends its own error page, which says its servers have a temporary technical problem. It answered that way for ${days === 1 ? "the one day" : `all ${count(days)} days`} asked on the latest night, so ${s.name} has no districts here.`;
+                  }).join("")}
+                  {notYetRead.length
+                    ? ` ${notYetRead.map((s) => s.name).join(", ")} ${notYetRead.length === 1 ? "has" : "have"} not been read at district level yet.`
                     : ""}
                 </p>
                 {withDistricts.map((s) => (

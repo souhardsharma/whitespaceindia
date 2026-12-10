@@ -560,6 +560,9 @@ export interface NationalState extends NationalFigures {
   /** What the district table adds up to, when it is for the day read and
    *  disagrees with the State row; otherwise null. Absent in older files. */
   district_sum?: { schools: number; reported: number; meals: number } | null;
+  /** District tables the national system answered with its own error page on
+   *  the latest night. Absent in files built before 2026-12-11. */
+  district_errors?: number;
 }
 
 /** One State on one day, as each of the two systems holds it: schools, reported, meals. */

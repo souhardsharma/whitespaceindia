@@ -136,6 +136,7 @@ def run(db, new_flow, yesterday: dt.date, stamp: str, deadline: float,
     count = {"sent": 0, "lost": 0}
     outcome = ["complete"]
     unreadable: list[str] = []
+    source_errors: dict[str, int] = {}   # tables the host answered with its error page, by State
 
     def spent() -> int:
         with lock:
@@ -186,6 +187,11 @@ def run(db, new_flow, yesterday: dt.date, stamp: str, deadline: float,
                 drop(lane)
                 stop("refused")
                 say(f"::warning::the national system refused a request; the pass stops: {e}")
+                break
+            except AMS.SourceError:
+                drop(lane)
+                with lock:
+                    source_errors[state or ""] = source_errors.get(state or "", 0) + 1
                 break
             except AMS.Unreadable as e:
                 drop(lane)
@@ -238,7 +244,8 @@ def run(db, new_flow, yesterday: dt.date, stamp: str, deadline: float,
             say(f"::warning::the national read stopped on an error: {type(e).__name__}: {e}")
     for lane in lanes:
         drop(lane)
-    notes = {"unreadable": unreadable[:20], "total_disagrees": disagree[:20]}
+    notes = {"unreadable": unreadable[:20], "total_disagrees": disagree[:20],
+             "source_errors": dict(sorted(source_errors.items()))}
     row = {"stamp": stamp, "day": ST.iso(yesterday), "sent": count["sent"], "tables": tables,
            "routes_lost": count["lost"], "outcome": outcome[0], "notes": notes}
     db.execute("insert or replace into ams_night values (?,?,?,?,?,?,?)",

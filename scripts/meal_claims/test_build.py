@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import urllib.parse
 import shutil
 import sys
 import tempfile
@@ -279,7 +280,26 @@ def test_the_national_files() -> None:
            deadline=float("inf"), cap=200, say=quiet, clock=lambda: 0)
     out = base / "out"
     BD.build(db, out, "2026-11-20T02:00:00+00:00")
+
+    def failing_flow():
+        page = TA.Page(today)
+
+        def request(url, data):
+            form = dict(urllib.parse.parse_qsl(data.decode())) if data else {}
+            target = form.get("__EVENTTARGET", "")
+            if "$ctl" in target and TA.STATES[int(target.split("$ctl")[1][:2]) - 4] == "STATE 01":
+                return 200, TA.ERROR_PAGE
+            return page.request(url, data)
+        return AMS.Flow(request)
+    AS.run(db, failing_flow, YESTERDAY, "2026-11-20T03:30:00Z", deadline=float("inf"), cap=200,
+           say=quiet, clock=lambda: 0)
+    BD.build(db, base / "errors", "2026-11-20T04:00:00+00:00")
     db.close()
+    after = {s["name"]: s for s in json.loads((base / "errors" / "national.json").read_text(encoding="utf-8"))["states"]}
+    check("a district table the source answers with its error page is counted for its State",
+          after["State 01"]["district_errors"] > 0 and after["Tripura"]["district_errors"] == 0,
+          (after["State 01"].get("district_errors"), after["Tripura"].get("district_errors")))
+    check("and the build still passes", CP.check(base / "errors") == [])
     failures = CP.check(out)
     check("passes the contract", failures == [], failures[:5])
     nat = json.loads((out / "national.json").read_text(encoding="utf-8"))

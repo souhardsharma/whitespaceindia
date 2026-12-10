@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import datetime as dt
 import itertools
+import json
 import shutil
 import sys
 import tempfile
@@ -38,6 +39,9 @@ YESTERDAY = dt.date(2026, 11, 24)
 STATES = [f"STATE {n:02d}" for n in range(1, 35)] + ["A & N ISLANDS", "TRIPURA"]
 DISTRICTS = ["DHALAI", "GOMATI", "SIPAHIJALA"]
 G = "ctl00_ContentPlaceHolder1_Grd_total_detail"
+# What the host sends for Delhi's district table on every day asked (seen 2026-12-11).
+ERROR_PAGE = ("<html><head><title>ErrorPage</title></head><body>Our servers are facing a temporary "
+              "technical problem.We regret the inconvenience caused. Please try again after some time</body></html>")
 
 
 def check(name: str, cond: bool, detail: object = "") -> None:
@@ -48,6 +52,14 @@ def check(name: str, cond: bool, detail: object = "") -> None:
     else:
         FAIL += 1
         print(f"  FAIL  {name}  {detail}")
+
+
+def raises(kind, fn) -> bool:
+    try:
+        fn()
+    except kind:
+        return True
+    return False
 
 
 def figures(name: str, day: dt.date) -> dict:
@@ -327,6 +339,39 @@ def test_the_side_copy_is_taken_whole():
     check("and the store is left as it was", main_db.execute("select count(*) from ams_read").fetchone()[0] == taken)
 
 
+def test_an_error_page_is_the_source_answering():
+    print("\nthe source's error page")
+    check("the error page is read as the source's own answer",
+          raises(AMS.SourceError, lambda: AMS.parse(ERROR_PAGE)))
+    today = YESTERDAY + dt.timedelta(days=1)
+    db = store()
+    opened = []
+
+    def new_flow():
+        page = Page(today)
+        opened.append(page)
+
+        def request(url, data):
+            form = dict(urllib.parse.parse_qsl(data.decode())) if data else {}
+            target = form.get("__EVENTTARGET", "")
+            if "$ctl" in target and STATES[int(target.split("$ctl")[1][:2]) - 4] == "TRIPURA":
+                return 200, ERROR_PAGE
+            return page.request(url, data)
+        return AMS.Flow(request)
+
+    row = AS.run(db, new_flow, YESTERDAY, "2026-11-25T02:00:00Z", deadline=float("inf"), cap=5000,
+                 clock=lambda: 0, say=QUIET)
+    read = ST.ams_read_at(db)
+    days = {day for (state, day) in read if not state}
+    check("the night still reads every other table", row["outcome"] == "complete" and len(days) == 30
+          and not any(state == "TRIPURA" for (state, _) in read), row)
+    errors = row["notes"]["source_errors"]
+    check("each day's Tripura table is asked once, not on three routes",
+          errors == {"TRIPURA": 30}, errors)
+    check("the night's notes keep it", json.loads(db.execute(
+        "select notes from ams_night").fetchone()[0])["source_errors"] == {"TRIPURA": 30})
+
+
 def test_settling():
     print("\nsettling")
     day = dt.date(2026, 11, 20)
@@ -339,7 +384,8 @@ def test_settling():
 def main() -> int:
     for fn in (test_a_table_is_read_as_the_page_shows_it, test_the_flow_asks_as_the_page_does,
                test_a_night_reads_in_order_and_survives_its_routes,
-               test_flows_side_by_side_read_the_same_night, test_the_side_copy_is_taken_whole, test_settling):
+               test_flows_side_by_side_read_the_same_night, test_the_side_copy_is_taken_whole,
+               test_an_error_page_is_the_source_answering, test_settling):
         fn()
     print()
     if FAIL:

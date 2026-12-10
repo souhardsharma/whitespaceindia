@@ -207,6 +207,9 @@ def check_national(c: Checker, folder: Path, states: dict) -> None:
             c.ok(s[key] is None or (isinstance(s[key], int) and s[key] >= 0), f"{where}: {key} is {s[key]!r}")
         c.ok(s["series"] and s["series"][-1][0] <= nat["day"], f"{where}: series runs past the day read")
         c.ok(bool(s["districts"]) == bool(s["district_day"]), f"{where}: district rows without their date")
+        errors = s.get("district_errors", 0)   # absent in files built before 2026-12-11
+        c.ok(isinstance(errors, int) and 0 <= errors <= AMS.WINDOW_DAYS,
+             f"{where}: district_errors is {errors!r}")
         if s["schools"] is not None and s["reported"] is not None and s["reported"] > s["schools"]:
             c.source(False, f"{where}: {s['reported']} schools reported of {s['schools']} listed")
         if s["districts"] and s["district_day"] == nat["day"]:

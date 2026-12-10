@@ -43,6 +43,7 @@ _HIDDEN = re.compile(r'<input type="hidden" name="([^"]+)"[^>]*?value="([^"]*)"'
 _HIDDEN_ANY = re.compile(r'<input type="hidden" name="([^"]+)"', re.S)
 _TITLE = re.compile(r'lblreport_title"[^>]*>\s*AMS Reporting Status\s*:\s*([^<]+)<')
 _STATE = re.compile(r'lblstatename"[^>]*>\s*State\s*/\s*UT\s*:\s*([^<]+)<')
+_ERROR_PAGE = re.compile(r"<title>\s*ErrorPage\s*</title>", re.I)
 _DEEPER = re.compile(r'lbl(?:dist|district|block|village)name"[^>]*>')
 
 # our name for each figure: the page's label id, in a data row and in the TOTAL row
@@ -60,6 +61,13 @@ SUMMED = ("schools", "reported", "enrolled", "rep_enrolled", "meals")
 
 class Unreadable(Exception):
     """The answer is not the table that was asked for."""
+
+
+class SourceError(Unreadable):
+    """The host answered with its own error page. Asking on another route gets
+    the same page: Delhi's district table has answered this way on every day
+    asked since the national read began (checked by hand 2026-12-11, while
+    Goa's opened in the same session)."""
 
 
 def date_text(day: dt.date) -> str:
@@ -95,6 +103,8 @@ def parse(body: str) -> dict:
     table. Each row carries `target`, the postback that opens it. A figure the
     page leaves blank is None, never 0.
     """
+    if _ERROR_PAGE.search(body):
+        raise SourceError("the national system answered with its error page")
     title = _TITLE.search(body)
     day = parse_date(html.unescape(title.group(1))) if title else None
     if day is None:

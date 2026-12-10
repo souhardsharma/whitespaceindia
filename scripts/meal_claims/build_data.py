@@ -492,6 +492,10 @@ def write_national(db, out: Path) -> dict:
     """
     days = [r["day"] for r in db.execute("select distinct day from ams_state_day order by day")]
     night = db.execute("select stamp, outcome, sent, tables from ams_night order by stamp desc limit 1").fetchone()
+    # Tables the host answered with its own error page on the latest night,
+    # by State: a State with none read may be waiting for us or failing there.
+    notes = db.execute("select notes from ams_night order by stamp desc limit 1").fetchone()
+    source_errors = json.loads(notes["notes"]).get("source_errors", {}) if notes and notes["notes"] else {}
     doc = {"read": bool(days), "day": days[-1] if days else None, "first_day": days[0] if days else None,
            "days": len(days), "night": dict(night) if night else None,
            "window_days": AMS.WINDOW_DAYS, "series": [], "states": [], "compare": [], "district_months": []}
@@ -526,7 +530,7 @@ def write_national(db, out: Path) -> dict:
             "name": name, "slug": slug(name), "st": RD.state_code_of(name),
             **{k: r[k] for k in NATIONAL_FIGURES}, "approved": r["approved"],
             "series": series[-STATE_SERIES_DAYS:], "district_day": district_day, "districts": districts,
-            "district_sum": district_sum})
+            "district_sum": district_sum, "district_errors": source_errors.get(r["name"], 0)})
         # only while the day is still in the State's published series
         here = db.execute(
             "select schools, reported, meals from state_day where st=? and day=? and day in "
