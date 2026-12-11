@@ -94,10 +94,14 @@ jobs:
           - {only: national, shard: "1/4", key: national-1, group: meal-audit-national-1}
           - {only: national, shard: "2/4", key: national-2, group: meal-audit-national-2}
           - {only: national, shard: "3/4", key: national-3, group: meal-audit-national-3}
-          - {only: flags, shard: "0/4", key: flags-0, group: meal-audit-flags-0}
-          - {only: flags, shard: "1/4", key: flags-1, group: meal-audit-flags-1}
-          - {only: flags, shard: "2/4", key: flags-2, group: meal-audit-flags-2}
-          - {only: flags, shard: "3/4", key: flags-3, group: meal-audit-flags-3}
+          - {only: flags, shard: "0/8", key: flags-0, group: meal-audit-flags-0}
+          - {only: flags, shard: "1/8", key: flags-1, group: meal-audit-flags-1}
+          - {only: flags, shard: "2/8", key: flags-2, group: meal-audit-flags-2}
+          - {only: flags, shard: "3/8", key: flags-3, group: meal-audit-flags-3}
+          - {only: flags, shard: "4/8", key: flags-4, group: meal-audit-flags-4}
+          - {only: flags, shard: "5/8", key: flags-5, group: meal-audit-flags-5}
+          - {only: flags, shard: "6/8", key: flags-6, group: meal-audit-flags-6}
+          - {only: flags, shard: "7/8", key: flags-7, group: meal-audit-flags-7}
     concurrency:
       group: ${{ matrix.group }}
       cancel-in-progress: false
