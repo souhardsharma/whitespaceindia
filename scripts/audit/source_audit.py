@@ -194,10 +194,13 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "fla
     """Compare the site with mdmhp ("states" for its tables, "flags" for the
     flagged schools) and the national AMS ("national").
 
-    Each part can run on its own runner at the same time, and "flags" can be
-    split by school (`shard`), each runner its own address and budget; with
-    one part the report is written under its own name.
+    Each part can run on its own runner at the same time, and each can be
+    split (`shard` i/n: States by position for "states" and "national",
+    schools by code for "flags"), each runner its own address, budget and
+    routes; with one part the report is written under its own name. The
+    all-States tables are compared by the first slice only.
     """
+    first = shard[0] == 0
     sys.path.insert(0, str(ROOT / "scripts" / "meal_claims"))
     sys.path.insert(0, str(ROOT / "scripts" / "education"))
     import reader as RD      # noqa: E402
@@ -225,7 +228,7 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "fla
     if "states" in parts:
         # 1. The State table, every State, three days, against the site's series
         src_states: dict[str, dict] = {}
-        for day in days + [dt.date.fromisoformat(site_states["day"])]:
+        for day in (days + [dt.date.fromisoformat(site_states["day"])]) if first else []:
             try:
                 rows = host.state_table(day)
             except Exception as e:  # noqa: BLE001 - recorded, the audit goes on
@@ -246,7 +249,7 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "fla
         # A State whose figures come from its district tables (Rajasthan) has
         # no row in the source's State table, and is checked district by district.
         report["states_only_on_site"] = sorted(s["name"] for k, s in site_by.items()
-                                               if k not in src_states and not s.get("from_districts"))
+                                               if first and k not in src_states and not s.get("from_districts"))
 
         # 2. A school's enrolment answer in each State: what does it hold?
         probes = []
@@ -277,7 +280,7 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "fla
         report["enrolment_probes"] = probes
 
         # 3. Every district and block table, on the day the site shows for it
-        report["areas"] = compare_areas(host, site_states, deadline)
+        report["areas"] = compare_areas(host, site_states, deadline, shard)
 
     if "flags" in parts:
         # Every flag of this month against the school's own month on the source
@@ -316,11 +319,11 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "fla
                 break
             except Exception as e:  # noqa: BLE001 - a lost route: try another
                 report["notes"].append(f"national attempt {attempt}: {type(e).__name__}: {e}")
-        report["national"] = national
+        report["national"] = national if first else {}
         # Every State's district table, on the day the site shows its districts
         report["national_districts"] = {}
         flow = None
-        for st in nat["states"]:
+        for st in nat["states"][shard[0]::shard[1]]:
             # A State with no district table on the site is asked for the
             # latest day too: the answer says whose gap it is (Delhi's is
             # the source's error page).
@@ -390,8 +393,9 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "fla
             for d in (e.get("differ") or [])[:5]:
                 lines.append(f"  - {d}")
     lines += ["", f"Notes: {report['notes'][:20]}"]
-    name = ("meal" if "states" in parts else "meal-national" if "national" in parts
-            else f"meal-flags-{shard[0]}")
+    name = ("meal" if "states" in parts else "meal-national" if "national" in parts else "meal-flags")
+    if shard[1] > 1:
+        name += f"-{shard[0]}" if name != "meal" else f"-states-{shard[0]}"
     write(out, name, report, lines)
     return report
 
@@ -403,11 +407,12 @@ AREA_KEYS = ("schools", "enr_filed", "enrolled", "reported", "meals")
 AREA_KEYS_AMS = ("schools", "reported", "enrolled", "meals")
 
 
-def compare_areas(host, site_states: dict, deadline: float) -> dict:
+def compare_areas(host, site_states: dict, deadline: float, shard: tuple[int, int] = (0, 1)) -> dict:
     """Each State's district table and each district's block table, read from
-    the source for the day the site shows, compared row by row."""
+    the source for the day the site shows, compared row by row; with `shard`
+    (i, n), the States at positions i modulo n."""
     out: dict = {}
-    for st_row in site_states["states"]:
+    for st_row in site_states["states"][shard[0]::shard[1]]:
         st = st_row["st"]
         try:
             state = site_json(f"/data/instruments/meal-claims/state/{st}.json")
@@ -516,7 +521,7 @@ def main() -> int:
     ap.add_argument("--minutes", type=int, default=60)
     ap.add_argument("--only", choices=["states", "flags", "national"],
                     help="meal: one part only (the workflow runs them side by side)")
-    ap.add_argument("--shard", default="0/1", help="meal flags: I/N, the schools whose code is I modulo N")
+    ap.add_argument("--shard", default="0/1", help="meal: I/N, this runner's slice (States by position, flagged schools by code)")
     a = ap.parse_args()
     if a.part == "consent":
         audit_consent(a.out, a.minutes)

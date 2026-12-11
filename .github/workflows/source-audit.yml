@@ -54,7 +54,7 @@ jobs:
           # Only the routes are wanted: nothing the nightly run read is used.
           find "$INSTRUMENTS_CACHE_DIR" -mindepth 1 -maxdepth 1 ! -name proxies.txt -exec rm -rf {} +
           python -I -X utf8 scripts/instruments/refresh_proxies.py --out "$INSTRUMENTS_CACHE_DIR/proxies.txt" \
-            --workers 4000 --max-minutes 10 --target 400 || true
+            --workers 4000 --max-minutes 10 --target 1500 || true
           echo "pool: $(wc -l < "$INSTRUMENTS_CACHE_DIR/proxies.txt" 2>/dev/null || echo 0) routes"
       - name: Read PARIVESH and compare with the site
         if: inputs.part != 'probe'
@@ -79,16 +79,21 @@ jobs:
     permissions:
       contents: read
       actions: read
-    # Side by side on separate runners: mdmhp's tables, mdmhp's flagged schools
-    # in four slices (each runner its own address and budget), and the national
-    # system. The tables wait for the nightly meal sync; a flag slice has its
-    # own queue, so dispatch the audit after the night's meal sync has ended.
+    # Side by side on separate runners, each its own address, budget and
+    # routes: mdmhp's tables in three slices of States, its flagged schools in
+    # four, and the national system in four. Each slice has its own queue, so
+    # dispatch the audit after the night's meal sync has ended.
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {only: states, shard: "0/1", key: states, group: meal-claims-sync}
-          - {only: national, shard: "0/1", key: national, group: meal-audit-national}
+          - {only: states, shard: "0/3", key: states-0, group: meal-audit-states-0}
+          - {only: states, shard: "1/3", key: states-1, group: meal-audit-states-1}
+          - {only: states, shard: "2/3", key: states-2, group: meal-audit-states-2}
+          - {only: national, shard: "0/4", key: national-0, group: meal-audit-national-0}
+          - {only: national, shard: "1/4", key: national-1, group: meal-audit-national-1}
+          - {only: national, shard: "2/4", key: national-2, group: meal-audit-national-2}
+          - {only: national, shard: "3/4", key: national-3, group: meal-audit-national-3}
           - {only: flags, shard: "0/4", key: flags-0, group: meal-audit-flags-0}
           - {only: flags, shard: "1/4", key: flags-1, group: meal-audit-flags-1}
           - {only: flags, shard: "2/4", key: flags-2, group: meal-audit-flags-2}
@@ -127,12 +132,17 @@ jobs:
       - name: Build the pool of Indian routes
         continue-on-error: true
         timeout-minutes: 18
+        env:
+          ONLY: ${{ matrix.only }}
         run: |
           pip install --require-hashes -r requirements.txt
           cp .instruments-cache/proxies.txt "$RUNNER_TEMP/consent-routes.txt" 2>/dev/null || true
           rm -rf .instruments-cache
+          # The national read goes through these routes; mdmhp is read
+          # directly and needs one only when it falls silent.
+          if [ "$ONLY" = national ]; then target=1000; minutes=12; else target=40; minutes=4; fi
           python -I -X utf8 scripts/education/refresh_pool.py ams --seed "$RUNNER_TEMP/consent-routes.txt" \
-            --workers 1500 --max-minutes 12 --target 400 || true
+            --workers 1500 --max-minutes "$minutes" --target "$target" || true
           echo "pool: $(wc -l < "$EDUCATION_CACHE_DIR/pools/ams.txt" 2>/dev/null || echo 0) routes"
       - name: Read the meal sources and compare with the site
         env:
