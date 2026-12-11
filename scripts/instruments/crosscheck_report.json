@@ -1,73 +1,52 @@
 {
- "generated_at": "2026-12-11T07:02:05.383590+00:00",
+ "generated_at": "2026-12-11T08:33:21.064361+00:00",
  "purpose": "Tests the district the instrument reports against the district named in the regulator's signed clearance letter - a different document, not the applicant's own form. Corroborates or refutes the single source the whole profile depends on.",
- "sampled": 126,
+ "sampled": 125,
  "requested": 150,
  "stopped_early": true,
- "seconds": 1204.5,
+ "seconds": 1201.1,
  "outcomes": {
-  "agree": 77,
-  "disagree": 6,
-  "no-district-in-letter": 13,
-  "no-location-text": 0,
-  "download-failed": 30,
+  "agree": 71,
+  "disagree": 5,
+  "no-district-in-letter": 22,
+  "no-location-text": 1,
+  "download-failed": 26,
   "unreadable": 0,
   "no-text-layer": 0
  },
  "download_failures": {
-  "transport": 30
+  "transport": 25,
+  "http-404": 1
  },
- "comparable": 83,
- "agreement_rate_pct": 92.77,
+ "comparable": 76,
+ "agreement_rate_pct": 93.42,
  "agreement_by_resolution_method": {
-  "s": {
-   "agree": 16,
-   "comparable": 16,
-   "sampled": 20,
-   "rate_pct": 100.0
-  },
   "v": {
-   "agree": 58,
-   "comparable": 62,
-   "sampled": 99,
-   "rate_pct": 93.55
+   "agree": 54,
+   "comparable": 57,
+   "sampled": 94,
+   "rate_pct": 94.74
   },
-  "d": {
-   "agree": 1,
-   "comparable": 1,
-   "sampled": 2,
+  "s": {
+   "agree": 17,
+   "comparable": 17,
+   "sampled": 27,
    "rate_pct": 100.0
   },
   "t": {
    "agree": 0,
    "comparable": 1,
-   "sampled": 1,
+   "sampled": 2,
    "rate_pct": 0.0
   },
-  "a": {
-   "agree": 1,
-   "comparable": 1,
-   "sampled": 1,
-   "rate_pct": 100.0
-  },
   "c": {
-   "agree": 1,
-   "comparable": 2,
-   "sampled": 3,
-   "rate_pct": 50.0
+   "agree": 0,
+   "comparable": 1,
+   "sampled": 2,
+   "rate_pct": 0.0
   }
  },
  "disagreements": [
-  {
-   "proposalNo": "SIA/RJ/MIN/478356/2025",
-   "state": "RAJASTHAN",
-   "claimed": 118,
-   "foundInLetter": [
-    123
-   ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/VIKRAM_SINH_JHALA/246/72679888/V_0_SIA_RJ_MIN_478356_2025_72679889_-signed.pdf"
-  },
   {
    "proposalNo": "SIA/AS/MIN/503513/2024",
    "state": "ASSAM",
@@ -77,6 +56,16 @@
    ],
    "method": "t",
    "certificate": "https://parivesh.nic.in/certificates/brahmaputra_mk_pusphas_(jv)/229/110521641/V_null_SIA_AS_MIN_503513_2024_110521646_-signed.pdf"
+  },
+  {
+   "proposalNo": "SIA/MH/INFRA2/589331/2026",
+   "state": "MAHARASHTRA",
+   "claimed": 518,
+   "foundInLetter": [
+    519
+   ],
+   "method": "c",
+   "certificate": "https://parivesh.nic.in/certificates/_MAHINDRA_LIFESPACE_DEVELOPERS_LIMITED/5/1238683065/V_0_SIA_MH_INFRA2_589331_2026_1238683066_-signed.pdf"
   },
   {
    "proposalNo": "SIA/GJ/MIN/544873/2026",
@@ -89,34 +78,24 @@
    "certificate": "https://parivesh.nic.in/certificates/NAYAN_GORANIYA/2/132138309/V_0_SIA_GJ_MIN_544873_2026_132138313_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/MH/INFRA2/519028/2025",
-   "state": "MAHARASHTRA",
-   "claimed": 518,
+   "proposalNo": "SIA/KA/INFRA2/546662/2025",
+   "state": "KARNATAKA",
+   "claimed": 583,
    "foundInLetter": [
-    519
-   ],
-   "method": "c",
-   "certificate": "https://parivesh.nic.in/certificates/windsor_realty_private_limited_/5/117827742/V_0_SIA_MH_INFRA2_519028_2025_117827765_-signed.pdf"
-  },
-  {
-   "proposalNo": "SIA/AS/IND1/484198/2024",
-   "state": "ASSAM",
-   "claimed": 322,
-   "foundInLetter": [
-    321
+    572
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/_TAJ_CEMENT_MANUFACTURING_PRIVATE_LIMITED/2/79167597/V_0_SIA_AS_IND1_484198_2024_79167607_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/_PANVEL_LOGISTICS_AND_WAREHOUSING_SOLUTIONS_PRIVATE_LIMITED/2/133140812/V_0_SIA_KA_INFRA2_546662_2025_133140813_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/GJ/MIN/497236/2024",
-   "state": "GUJARAT",
-   "claimed": 476,
+   "proposalNo": "SIA/RJ/CMIN/471413/2024",
+   "state": "RAJASTHAN",
+   "claimed": 103,
    "foundInLetter": [
-    473
+    110
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/popatbhai_p_solanki_/246/103976337/SIA_GJ_MIN_497236_2024_103976338_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/SHRI_KULDEEP_PRATAP_SINGH_BHATI/38/65072150/V_0_SIA_RJ_CMIN_471413_2024_65072155_-signed.pdf"
   }
  ],
  "method_notes": [
