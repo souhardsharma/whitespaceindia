@@ -75,19 +75,28 @@ def audit_consent(out: Path, minutes: int) -> dict:
                              "dateOfSubmission": row[f["date"]]})
 
     started = dt.datetime.now(dt.timezone.utc)
+    # One proposal answered by more than one record: which copy a read keeps
+    # depends on where the windows were cut. Seen before the sweep folds them.
+    copies: dict[str, dict] = defaultdict(dict)
+    union = S._union
+
+    def noting(parts):
+        parts = [list(p) for p in parts]
+        for part in parts:
+            for rec in part:
+                copy = {"id": rec.get("id"), "sector": rec.get("sector"), "status": rec.get("proposalStatus"),
+                        "date": rec.get("dateOfSubmission"), "upd": rec.get("app_updated_on"),
+                        "cert": bool(rec.get("certificate_url")), "agency": rec.get("nameOfUserAgency")}
+                copies[str(rec.get("proposal_id"))][json.dumps(copy, sort_keys=True, default=str)] = copy
+        return union(parts)
+
+    S._union = noting
     records, stats = S.fetch_delta(None, deadline=time.time() + minutes * 60, previous=previous)
+    S._union = union
     failed = {k: v["error"] for k, v in stats.items() if "error" in v}
 
     read_at = dt.datetime.fromisoformat(fresh_site["checked_at"])
-    # One proposal answered by more than one record: which copy a read keeps
-    # depends on where the windows were cut.
-    copies: dict[str, list] = defaultdict(list)
-    for rec in records:
-        copies[str(rec.get("proposal_id"))].append(
-            {"id": rec.get("id"), "sector": rec.get("sector"), "status": rec.get("proposalStatus"),
-             "date": rec.get("dateOfSubmission"), "upd": rec.get("app_updated_on"),
-             "cert": bool(rec.get("certificate_url")), "agency": rec.get("nameOfUserAgency")})
-    repeated = {pid: c for pid, c in copies.items() if len(c) > 1}
+    repeated = {pid: list(c.values()) for pid, c in copies.items() if len(c) > 1}
     src: dict[str, dict] = {}
     for rec in records:
         status = (rec.get("proposalStatus") or "").strip()
@@ -155,8 +164,7 @@ def audit_consent(out: Path, minutes: int) -> dict:
         "fields_differ": moved[:1000], "fields_differ_count": len(moved),
         "field_counts": {f"{k}{' (changed since read)' if late else ''}": n for (k, late), n in field_counts.items()},
         "repeated_count": len(repeated),
-        "repeated_differing": {pid: c for pid, c in repeated.items()
-                               if len({json.dumps(x, sort_keys=True, default=str) for x in c}) > 1},
+        "repeated": dict(list(repeated.items())[:300]),
         "differ_repeated": sorted(m["id"] for m in moved if m["id"] in repeated),
     }
     lines = [f"## People & Consent against PARIVESH, read {started:%Y-%m-%d %H:%M} UTC",
@@ -168,9 +176,8 @@ def audit_consent(out: Path, minutes: int) -> dict:
              f"fields differ (not explained by a later change): {len(moved)}.",
              f"Fields compared on every proposal: {', '.join(FIELDS)}, state. "
              f"Differences by field: {report['field_counts'] or 'none'}",
-             f"Proposals the sweep returned more than once: {len(repeated)}, "
-             f"{len(report['repeated_differing'])} with copies that differ; "
-             f"{len(report['differ_repeated'])} of the differing proposals are among them.", "",
+             f"Proposals the register answers with more than one different record: {len(repeated)}; "
+             f"{len(report['differ_repeated'])} of the {len(moved)} differing proposals are among them.", "",
              "| State | source | site | missing | not in source | fields differ | newer than site's read |",
              "|---|---|---|---|---|---|---|"]
     for st, c in sorted(per_state.items()):
