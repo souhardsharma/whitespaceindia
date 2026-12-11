@@ -304,7 +304,7 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "fla
         new_flow = AS.route_flows(say=lambda m: report["notes"].append(m))
         national: dict = {}
         flow = None
-        for attempt in range(6):
+        for attempt in range(20):
             flow = new_flow()
             if flow is None:
                 break
@@ -330,7 +330,9 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "fla
             # the source's error page).
             name, day = st["name"], st.get("district_day") or nat["day"]
             mine = {norm(d["name"]): d for d in st.get("districts") or []}
-            for attempt in range(6):
+            # Free routes die mid-read; six tries left eight States unchecked
+            # on 2026-12-11, so a State is given up only after twenty.
+            for attempt in range(20):
                 flow = flow or new_flow()
                 if flow is None:
                     break
