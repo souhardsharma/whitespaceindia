@@ -23,6 +23,8 @@ services:
         - scripts/meal_claims/**
         - "**/*.md"
         - ".github/**"
+        # The source audit runs on GitHub's runner and the backend reads none of it.
+        - scripts/audit/**
     # 512 MB instance; `next start` peaked at 468 MB in testing, so the heap
     # is capped below the instance rather than left to grow into a kill.
     startCommand: node --max-old-space-size=384 scripts/cloudflare/backend.mjs
