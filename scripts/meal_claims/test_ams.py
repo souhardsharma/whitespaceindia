@@ -304,8 +304,13 @@ def test_flows_side_by_side_read_the_same_night():
     check("the ledger names the same tables", ledger[0] == ledger[1])
     row = AS.run(store(), new_flow, YESTERDAY, "2026-11-25T02:00:00Z", deadline=float("inf"), cap=200, clock=lambda: 0,
                  say=QUIET, flows=6)
-    check("six flows stop at the cap, give or take a request each",
-          row["outcome"] == "cap reached" and row["sent"] <= 200 + 6, row["sent"])
+    # The cap is checked before each table, so each flow may finish the table
+    # it is in: three requests to reach a State's table (the opening page or
+    # the way back up, a search, the State's row), and three more when a page
+    # will not open a second State. One request a flow failed on the runner at 207.
+    table_most = 6
+    check("six flows stop at the cap, give or take a table each",
+          row["outcome"] == "cap reached" and row["sent"] <= 200 + 6 * table_most, row["sent"])
 
 
 def test_the_side_copy_is_taken_whole():
