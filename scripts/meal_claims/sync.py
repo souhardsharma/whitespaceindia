@@ -537,7 +537,8 @@ class Night:
 
     def detail(self) -> None:
         """Month and enrolment history of the schools a table named, oldest
-        debt first, then of flagged schools whose month is a week old."""
+        debt first, then of flagged schools whose month is a week old or was
+        read before a flagged day of it had settled."""
         self.db.execute("delete from owed where since<?",
                         ((dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=OWED_KEEP_DAYS)).isoformat(),))
         stale = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=MONTH_REREAD_DAYS)).isoformat()
@@ -549,9 +550,13 @@ class Night:
             "select s.st, s.code, s.shift from school s left join school_month m "
             "on m.st=s.st and m.code=s.code and m.shift=s.shift and m.year=? and m.month=? "
             "where exists (select 1 from flag f where f.st=s.st and f.code=s.code "
-            "and f.shift=s.shift and f.day>=?) and (m.read_at is null or m.read_at<?) "
+            "and f.shift=s.shift and f.day>=?) and (m.read_at is null or m.read_at<? "
+            # read before the IST midnight that settles a standing flag's day
+            "or exists (select 1 from flag f where f.st=s.st and f.code=s.code and f.shift=s.shift "
+            "and f.standing=1 and f.day>=? and m.read_at<strftime('%Y-%m-%dT%H:%M', f.day, ?, '-330 minutes'))) "
             "order by m.read_at",
-            (self.yesterday.year, self.yesterday.month, ST.iso(month_start), stale))]
+            (self.yesterday.year, self.yesterday.month, ST.iso(month_start), stale,
+             ST.iso(month_start), f"+{SETTLED_AFTER_DAYS} days"))]
         seen: set[tuple[str, str, str]] = set()
         for key in owed + due:
             if key in seen:

@@ -223,6 +223,39 @@ def test_a_month_read_before_its_flags() -> None:
     folder.cleanup()
 
 
+def test_a_month_read_while_a_day_was_still_reported() -> None:
+    print("a month read just after midnight, before the day's reports were in")
+    folder = tempfile.TemporaryDirectory()
+    base = Path(folder.name)
+    db = ST.connect(base / "store.sqlite")
+    SY.run(db, PretendHost(budget=300), YESTERDAY, "2026-11-20T01:00:00+00:00", say=quiet,
+           finder=PretendFinder())
+    # Read at 00:03 IST on the 11th: the 10th still shows 0, where the
+    # cluster's table read later that morning showed meals above enrolment.
+    row = db.execute("select meals from school_month where code='1001' and year=2026 and month=11").fetchone()
+    meals = [n if i < 10 else 0 for i, n in enumerate(json.loads(row["meals"]))]
+    meals[9] = 0
+    db.execute("update school_month set meals=?, read_at='2026-11-10T18:33:00+00:00' "
+               "where code='1001' and year=2026 and month=11", (json.dumps(meals),))
+    db.execute("update flag set standing=1 where code='1001' and kind='over' and day='2026-11-10'")
+    flagged = db.execute("select count(*) from flag where code='1001' and kind='over' and standing=1 "
+                         "and day='2026-11-10'").fetchone()[0]
+    BD.build(db, base / "out", "2026-11-20T02:00:00+00:00")
+    db.close()
+    out = base / "out"
+    failures = CP.check(out)
+    check("the build passes the contract", failures == [], failures[:3])
+    bucket = out / "schools" / "2026-11" / f"{BD.bucket_of('1001')}.json"
+    school = json.loads(bucket.read_text(encoding="utf-8"))["1001-1"]
+    check("a 0 on a day still being reported is published as not read, the days before as read",
+          flagged == 1 and school["meals"][9] is None and school["meals"][:8] == meals[:8], school["meals"][:12])
+    edit(bucket, lambda v: v["1001-1"]["meals"].__setitem__(9, 0))
+    failures = CP.check(out)
+    check("that 0 published as a figure is refused",
+          any("2026-11-10: the month now shows 0" in f for f in failures), failures[:3])
+    folder.cleanup()
+
+
 def test_a_table_read_for_a_later_day() -> None:
     print("a district table read for a day after the published one")
     folder = tempfile.TemporaryDirectory()
@@ -335,7 +368,8 @@ def test_the_national_files() -> None:
 
 def main() -> int:
     for fn in (test_a_correct_build_passes, test_damage_is_noticed, test_tables_read_before_rows_were_kept,
-               test_a_month_read_before_its_flags, test_a_table_read_for_a_later_day,
+               test_a_month_read_before_its_flags, test_a_month_read_while_a_day_was_still_reported,
+               test_a_table_read_for_a_later_day,
                test_a_failed_build_changes_nothing,
                test_the_national_files):
         fn()

@@ -392,13 +392,15 @@ def check(folder: Path) -> list[str]:
                     flag_supported(c, f, f"{where} {f['day']}")
                     if f["standing"] and school["meals"] is not None and f["kind"] == "over":
                         held = school["meals"][int(f["day"][8:]) - 1]
-                        # A month read before the flagged day had not reached it, and on its own
-                        # read date the day was still being reported: such a day is published
-                        # null and the flag rests on the cluster's table.
+                        # A month read before the flagged day had not reached it, and in the
+                        # days before its read date reports were still arriving: such a day
+                        # is published null and the flag rests on the cluster's table.
+                        settling = (dt.date.fromisoformat(read_on)
+                                    - dt.timedelta(days=SY.SETTLED_AFTER_DAYS)).isoformat()
                         if f["day"] > read_on:
                             c.ok(held is None, f"{where} {f['day']}: a figure published from a month read on {read_on}")
                         else:
-                            c.ok((held is None and f["day"] == read_on) or (held is not None and held > f["enrolled"]),
+                            c.ok((held is None and f["day"] >= settling) or (held is not None and held > f["enrolled"]),
                                  f"{where} {f['day']}: the month now shows {held}, not above {f['enrolled']}")
     kept = [r for r in csv_rows if r["date"][:7] in meta["months"]]
     c.ok(meta["counts"]["udise_found"] <= meta["counts"]["udise_asked"], "more schools found in UDISE+ than asked for")

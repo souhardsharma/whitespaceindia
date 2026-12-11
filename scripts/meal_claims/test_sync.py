@@ -451,6 +451,25 @@ def test_a_corrected_figure_unsettles_its_flag() -> None:
     folder.cleanup()
 
 
+def test_a_month_read_before_its_flagged_day_settled_is_read_again() -> None:
+    print("a flagged school's month read before the day's reports were in")
+    folder, db = fresh_store()
+    SY.run(db, PretendHost(budget=400), YESTERDAY, "2026-11-20T01:00:00+00:00", say=quiet)
+    # 00:03 IST on the 20th: the 19th, flagged, settles at midnight IST on the 21st.
+    early, settled = "2026-11-19T18:33:00+00:00", "2026-11-20T18:31:00+00:00"
+    weekly, SY.MONTH_REREAD_DAYS = SY.MONTH_REREAD_DAYS, 100_000   # these dates are long past
+    for read_at, again in ((early, True), (settled, False)):
+        db.execute("update school_month set read_at=? where code='1001'", (read_at,))
+        db.execute("delete from owed")
+        SY.Night(db, PretendHost(budget=400), YESTERDAY, "2026-11-20T09:00:00+00:00", say=quiet).detail()
+        now = db.execute("select read_at from school_month where code='1001'").fetchone()["read_at"]
+        check(f"a month read at {read_at} is {'read again' if again else 'left as it is'}",
+              (now != read_at) == again, now)
+    SY.MONTH_REREAD_DAYS = weekly
+    db.close()
+    folder.cleanup()
+
+
 def test_a_named_school_is_read() -> None:
     print("a named school")
     folder, db = fresh_store()
@@ -588,6 +607,7 @@ def main() -> int:
                test_a_refusal_ends_the_run_and_keeps_what_was_read,
                test_a_shut_day_is_looked_into,
                test_a_corrected_figure_unsettles_its_flag,
+               test_a_month_read_before_its_flagged_day_settled_is_read_again,
                test_a_named_school_is_read,
                test_a_silent_host_is_asked_by_another_route,
                test_store_round_trip,

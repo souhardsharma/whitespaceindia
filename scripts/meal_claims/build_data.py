@@ -406,13 +406,18 @@ def write_state(db, out: Path, state: dict, series: list, flags: list[dict], lat
 def as_read(meals: list, year: int, month: int, read_at: str) -> list:
     """A month's daily figures as the source showed them when it was read.
 
-    The source fills the days after the read with 0, and the read's own date
-    was still being reported, so from that date on the stored 0 is a day not
-    yet read. It is published as null: a flag raised later from a cluster's
-    table for one of those days would otherwise sit beside a month that
-    seems to show nothing served on it."""
-    unread_from = dt.datetime.fromisoformat(read_at).astimezone(SY.IST).date()
-    return [None if dt.date(year, month, i + 1) >= unread_from else n for i, n in enumerate(meals)]
+    The source fills the days after the read with 0, so from the read's own
+    date on the stored 0 is a day not yet read. Reports for a day keep
+    arriving for SETTLED_AFTER_DAYS after it, so a 0 on one of those days is
+    a report not yet in: months read at 00:03 IST on 11 Dec 2026 held 0 for
+    10 Dec where the cluster tables read that morning showed 40 meals. Both
+    are published as null; a flag raised later from a cluster's table for
+    one of those days would otherwise sit beside a month that seems to show
+    nothing served on it."""
+    read_on = dt.datetime.fromisoformat(read_at).astimezone(SY.IST).date()
+    settling = read_on - dt.timedelta(days=SY.SETTLED_AFTER_DAYS)
+    return [None if day >= read_on or (day >= settling and n == 0) else n
+            for day, n in ((dt.date(year, month, i + 1), n) for i, n in enumerate(meals))]
 
 
 def write_schools(db, out: Path, flags: list[dict], months: list[str]) -> None:
