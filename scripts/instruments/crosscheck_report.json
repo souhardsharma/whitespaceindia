@@ -1,82 +1,82 @@
 {
- "generated_at": "2026-12-11T02:45:17.385741+00:00",
+ "generated_at": "2026-12-11T07:02:05.383590+00:00",
  "purpose": "Tests the district the instrument reports against the district named in the regulator's signed clearance letter - a different document, not the applicant's own form. Corroborates or refutes the single source the whole profile depends on.",
- "sampled": 134,
+ "sampled": 126,
  "requested": 150,
  "stopped_early": true,
- "seconds": 1408.6,
+ "seconds": 1204.5,
  "outcomes": {
-  "agree": 84,
-  "disagree": 8,
-  "no-district-in-letter": 20,
-  "no-location-text": 1,
-  "download-failed": 21,
+  "agree": 77,
+  "disagree": 6,
+  "no-district-in-letter": 13,
+  "no-location-text": 0,
+  "download-failed": 30,
   "unreadable": 0,
   "no-text-layer": 0
  },
  "download_failures": {
-  "transport": 21
+  "transport": 30
  },
- "comparable": 92,
- "agreement_rate_pct": 91.3,
+ "comparable": 83,
+ "agreement_rate_pct": 92.77,
  "agreement_by_resolution_method": {
-  "v": {
-   "agree": 65,
-   "comparable": 72,
-   "sampled": 101,
-   "rate_pct": 90.28
-  },
   "s": {
-   "agree": 18,
-   "comparable": 19,
-   "sampled": 29,
-   "rate_pct": 94.74
+   "agree": 16,
+   "comparable": 16,
+   "sampled": 20,
+   "rate_pct": 100.0
   },
-  "c": {
-   "agree": 0,
-   "comparable": 0,
-   "sampled": 1,
-   "rate_pct": null
+  "v": {
+   "agree": 58,
+   "comparable": 62,
+   "sampled": 99,
+   "rate_pct": 93.55
   },
   "d": {
-   "agree": 0,
-   "comparable": 0,
-   "sampled": 1,
-   "rate_pct": null
+   "agree": 1,
+   "comparable": 1,
+   "sampled": 2,
+   "rate_pct": 100.0
   },
   "t": {
    "agree": 0,
-   "comparable": 0,
+   "comparable": 1,
    "sampled": 1,
-   "rate_pct": null
+   "rate_pct": 0.0
   },
   "a": {
    "agree": 1,
    "comparable": 1,
    "sampled": 1,
    "rate_pct": 100.0
+  },
+  "c": {
+   "agree": 1,
+   "comparable": 2,
+   "sampled": 3,
+   "rate_pct": 50.0
   }
  },
  "disagreements": [
   {
-   "proposalNo": "SIA/RJ/MIN/590281/2026",
+   "proposalNo": "SIA/RJ/MIN/478356/2025",
    "state": "RAJASTHAN",
    "claimed": 118,
    "foundInLetter": [
-    130
+    123
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/skk_infra_solutions_private_limited/38/1239410844/V_0_SIA_RJ_MIN_590281_2026_1239410848_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/VIKRAM_SINH_JHALA/246/72679888/V_0_SIA_RJ_MIN_478356_2025_72679889_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/UP/MIN/536022/2025",
-   "state": "UTTAR PRADESH",
-   "claimed": 135,
+   "proposalNo": "SIA/AS/MIN/503513/2024",
+   "state": "ASSAM",
+   "claimed": 304,
    "foundInLetter": [
-    179
+    321
    ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/RAM_BABU/5/125978888/V_0_SIA_UP_MIN_536022_2025_125978889_-signed.pdf"
+   "method": "t",
+   "certificate": "https://parivesh.nic.in/certificates/brahmaputra_mk_pusphas_(jv)/229/110521641/V_null_SIA_AS_MIN_503513_2024_110521646_-signed.pdf"
   },
   {
    "proposalNo": "SIA/GJ/MIN/544873/2026",
@@ -89,14 +89,14 @@
    "certificate": "https://parivesh.nic.in/certificates/NAYAN_GORANIYA/2/132138309/V_0_SIA_GJ_MIN_544873_2026_132138313_-signed.pdf"
   },
   {
-   "proposalNo": "IA/MH/INFRA2/458689/2024",
+   "proposalNo": "SIA/MH/INFRA2/519028/2025",
    "state": "MAHARASHTRA",
-   "claimed": 521,
+   "claimed": 518,
    "foundInLetter": [
-    524
+    519
    ],
-   "method": "s",
-   "certificate": "https://parivesh.nic.in/certificates/GAGAN_HOUSING_&_LANDMARK_LLP/5/38634798/V_2_IA_MH_INFRA2_458689_2024_38634799_-signed.pdf"
+   "method": "c",
+   "certificate": "https://parivesh.nic.in/certificates/windsor_realty_private_limited_/5/117827742/V_0_SIA_MH_INFRA2_519028_2025_117827765_-signed.pdf"
   },
   {
    "proposalNo": "SIA/AS/IND1/484198/2024",
@@ -107,26 +107,6 @@
    ],
    "method": "v",
    "certificate": "https://parivesh.nic.in/certificates/_TAJ_CEMENT_MANUFACTURING_PRIVATE_LIMITED/2/79167597/V_0_SIA_AS_IND1_484198_2024_79167607_-signed.pdf"
-  },
-  {
-   "proposalNo": "SIA/PB/MIN/584380/2026",
-   "state": "PUNJAB",
-   "claimed": 35,
-   "foundInLetter": [
-    48
-   ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/ASIAN_STONE_CRUSHING_CO./2/1234368294/V_1_SIA_PB_MIN_584380_2026_1234368300_-signed.pdf"
-  },
-  {
-   "proposalNo": "IA/AP/IND1/503594/2024",
-   "state": "ANDHRA PRADESH",
-   "claimed": 553,
-   "foundInLetter": [
-    536
-   ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/SHYAM_FERROUS_LIMITED/37/110586807/V_1_IA_AP_IND1_503594_2024_110586843_-signed.pdf"
   },
   {
    "proposalNo": "SIA/GJ/MIN/497236/2024",
