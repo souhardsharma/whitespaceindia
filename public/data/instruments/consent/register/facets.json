@@ -1,17 +1,17 @@
 {
- "generated_at": "2026-12-11T08:12:16.834065+00:00",
+ "generated_at": "2026-12-11T11:38:20.771849+00:00",
  "totals": {
-  "proposals": 95537,
-  "with_district": 95258,
+  "proposals": 95556,
+  "with_district": 95277,
   "districts_total": 640,
   "districts_with_proposals": 623,
-  "proposals_in_scheduled_districts": 27289,
+  "proposals_in_scheduled_districts": 27294,
   "districts_scheduled_wholly": 39,
   "districts_scheduled_partly": 67,
-  "proposals_declaring_land": 94478,
+  "proposals_declaring_land": 94495,
   "declared_displaced_families": 685755,
   "declared_affected_families": 1496706,
-  "proposals_links_read": 95258,
+  "proposals_links_read": 95277,
   "proposals_declaring_forest": 1364,
   "forest_ha_sought_primary": 49588.58
  },
