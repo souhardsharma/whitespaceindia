@@ -312,6 +312,9 @@ class Host:
     budget     most requests this object will send (attempts count).
     deadline   time.time() after which nothing more is sent.
     log        callable(dict) given one record per attempt.
+    attempts, timeout
+               tries per request and seconds each may take; a flow on a
+               borrowed route tries once, briefly, and is put down if silent.
     relay      callable() giving an opener on another route, or None. It is
                asked only when the host has been SILENT: several requests in
                a row that got no HTTP answer at all. An answer that refuses
@@ -321,8 +324,9 @@ class Host:
 
     def __init__(self, budget: int | None = None, deadline: float | None = None,
                  pace: float = PACE_S, log=None, opener=None, sleep=time.sleep,
-                 clock=time.time, relay=None):
+                 clock=time.time, relay=None, attempts: int = ATTEMPTS, timeout: float = TIMEOUT_S):
         self.budget, self.deadline, self.pace = budget, deadline, pace
+        self.attempts, self.timeout = attempts, timeout
         self.log, self.sleep, self.clock = log, sleep, clock
         self.relay, self.relayed = relay, 0
         self._silent_in_a_row = 0
@@ -377,7 +381,7 @@ class Host:
             data = urllib.parse.urlencode(form).encode()
             headers["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8"
         last = "no attempt"
-        for attempt in range(1, ATTEMPTS + 1):
+        for attempt in range(1, self.attempts + 1):
             if not self.can_send():
                 raise OutOfBudget()
             wait = self._next_at - self.clock()
@@ -387,7 +391,7 @@ class Host:
             status, body = -1, b""
             try:
                 req = urllib.request.Request(url, data=data, headers=headers)
-                with self._opener.open(req, timeout=TIMEOUT_S) as r:
+                with self._opener.open(req, timeout=self.timeout) as r:
                     status, body = r.status, r.read()
             except urllib.error.HTTPError as e:
                 status = e.code
@@ -417,7 +421,7 @@ class Host:
                 raise Refused(f"{self._fails_in_a_row} failures in a row, last on {path}")
             if status != -1:
                 last = f"HTTP {status}"
-            if attempt < ATTEMPTS:
+            if attempt < self.attempts:
                 self.sleep(BACKOFF_S * attempt)
         raise Unreadable(f"{path}: {last}")
 

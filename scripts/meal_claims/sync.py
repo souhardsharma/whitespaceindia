@@ -25,14 +25,21 @@ Every school table read is kept row by row, so the store comes to hold each
 school the host lists and what it showed on the day read.
 
 The budget is requests, counted by the reader. It starts small and rises by
-itself over clean nights (`next_budget`); a refusal ends the run at once and
-halves the next night's. Nothing here goes round a refusal.
+itself over clean nights (`next_budget`); a refusal on the night's own route
+ends the run at once and halves the next night's.
+
+The bulk passes (cluster lists, school tables, school months) are read on
+up to `FLOWS` Indian routes at once, each with its own session and the
+reader's pace. A route that is refused or goes silent is put down and another
+taken, at most `FLOW_REPLACEMENTS` times the flow count; the night's own
+route is never one of them, so a refusal of it still ends the run.
 
     python scripts/meal_claims/sync.py --store <dir>/store.sqlite
 """
 from __future__ import annotations
 
 import argparse
+import concurrent.futures as CF
 import datetime as dt
 import json
 import os
@@ -56,9 +63,10 @@ BUDGET_STEP = 150           # the least a clean night adds
 BUDGET_GROWTH = 1.5         # ... and the multiple it grows by once that is more
 # About 14,000 clusters hold the schools. At 1,000 requests a night one pass
 # over them took a month, and a school's month can only be read while it is
-# the current month. At 5,000, with the pause between requests unchanged, a
-# pass takes about a week and the night about three hours.
-BUDGET_CAP = 5000
+# the current month. At 5,000 on one route a pass took about a week and the
+# night about three hours; read on `FLOWS` routes at once, 60,000 is a whole
+# pass in one night.
+BUDGET_CAP = 60000
 BUDGET_FLOOR = 150
 CLEAN_FAIL_SHARE = 0.02     # a night is clean under this share of failed attempts
 SLOW_FACTOR = 1.6           # ... and when its median answer is under this multiple of earlier nights'
@@ -76,6 +84,9 @@ UDISE_CAP = 300             # requests a night to the second source, UDISE+
 UDISE_MINUTES = 10          # ... and the time it may take after the meal system's
 UDISE_REFRESH_DAYS = 120    # its records are filed once a year; a school is asked again after this long
 FAULTY_FAIL_AFTER = 3       # this many nights running not read whole, and the job goes red
+FLOWS = int(os.environ.get("MEAL_FLOWS", "64"))   # routes read at once in the bulk passes
+FLOW_REPLACEMENTS = 3       # a put-down route is replaced at most this many times the flow count
+FLOW_TIMEOUT_S = 30         # a borrowed route answers within this or is put down
 
 # Shares of the night's budget. `closed` and `detail` are ceilings; what they
 # do not use goes to the sample.
@@ -219,10 +230,17 @@ def second_source(db, finder, stamp: str, say=print) -> dict:
 class Night:
     """One run: the host, the store, and what is still owed."""
 
-    def __init__(self, db, host: RD.Host, yesterday: dt.date, stamp: str, say=print):
+    def __init__(self, db, host: RD.Host, yesterday: dt.date, stamp: str, say=print,
+                 spawn=None, flows: int = 0):
+        """spawn() gives a fresh host on another route, or None; flows is how
+        many of them the bulk passes may read on at once."""
         self.db, self.host, self.yesterday, self.stamp, self.say = db, host, yesterday, stamp, say
         self.notes: dict = {"unreadable": 0}
         self.spent: dict[str, int] = {}
+        self.spawn, self.flows = spawn, flows
+        self.idle: list = []
+        self.spawned = 0
+        self.flow_note = {"routes": 0, "sent": 0, "answered": 0, "failed": 0, "put_down": 0}
 
     # -- plumbing
     def allowance(self, share: float, keep: float = 0.0) -> int:
@@ -240,6 +258,98 @@ class Night:
             self.notes["unreadable"] += 1
             self.say(f"  unreadable: {e}")
             return None
+
+    def _flow(self):
+        """An idle extra host, or a new one while replacements are left."""
+        if self.idle:
+            return self.idle.pop()
+        if self.spawn is None or self.spawned >= self.flows * (1 + FLOW_REPLACEMENTS):
+            return None
+        self.spawned += 1
+        host = self.spawn()
+        if host is not None:
+            self.flow_note["routes"] += 1
+        return host
+
+    def many(self, items, fetch, apply, room=lambda inflight: True) -> None:
+        """Read items on several routes at once; apply each answer here.
+
+        fetch(host, item) runs on a worker with a host of its own and returns
+        what was read, or None when that route could not read it this time
+        (the item stays owed). apply(item, answer) runs in this thread, which
+        alone writes the store. room(inflight) says whether another item may
+        be sent with `inflight` still out. Without extra routes the items are
+        read one at a time on the night's own host, as before.
+        """
+        items = iter(items)
+        again: list = []            # items a silent route left, each tried once more elsewhere
+        tried_again: set = set()
+        first = self._flow() if self.flows > 0 else None
+        if first is None:
+            for item in items:
+                if not room(0):
+                    return
+                apply(item, self.read(fetch, self.host, item))
+            return
+        self.idle.append(first)
+        out_of_time = False
+
+        def counts(host) -> tuple:
+            return host.sent, getattr(host, "answered", host.sent), getattr(host, "failed", 0)
+
+        def task(host, item):
+            before = counts(host)
+            try:
+                return fetch(host, item), None
+            except (RD.Unreadable, ValueError) as e:
+                return None, e
+            except (RD.Refused, RD.OutOfBudget) as e:
+                return None, e
+            finally:
+                task_counts[id(host)] = tuple(a - b for a, b in zip(counts(host), before))
+
+        task_counts: dict[int, tuple] = {}
+        busy: dict = {}
+        with CF.ThreadPoolExecutor(max_workers=self.flows) as pool:
+            while True:
+                while not out_of_time and len(busy) < self.flows and room(len(busy)):
+                    host = self._flow()
+                    if host is None:
+                        break
+                    item = again.pop() if again else next(items, None)
+                    if item is None:
+                        self.idle.append(host)
+                        break
+                    busy[pool.submit(task, host, item)] = (host, item)
+                if not busy:
+                    break
+                done, _ = CF.wait(busy, return_when=CF.FIRST_COMPLETED)
+                for fut in done:
+                    host, item = busy.pop(fut)
+                    answer, error = fut.result()
+                    sent, answered, failed = task_counts.pop(id(host), (0, 0, 0))
+                    self.host.sent += sent
+                    self.flow_note["sent"] += sent
+                    self.flow_note["answered"] += answered
+                    self.flow_note["failed"] += failed
+                    if isinstance(error, RD.OutOfBudget):
+                        out_of_time = True
+                        self.idle.append(host)
+                    elif isinstance(error, RD.Refused) or getattr(host, "_silent_in_a_row", 0):
+                        # Refused or silent: this route is not asked again tonight,
+                        # and what it was asked goes to another route once.
+                        self.flow_note["put_down"] += 1
+                        if id(item) not in tried_again:
+                            tried_again.add(id(item))
+                            again.append(item)
+                            continue
+                    else:
+                        self.idle.append(host)
+                    if error is not None and not isinstance(error, RD.OutOfBudget):
+                        self.notes["unreadable"] += 1
+                    apply(item, answer)
+        if out_of_time:
+            raise RD.OutOfBudget()
 
     def run_pass(self, name: str, fn) -> None:
         before = self.host.sent
@@ -415,10 +525,16 @@ class Night:
             if rows is not None:
                 ST.put_blocks(self.db, d["st"], d["dc"], days[d["st"]], rows, now_utc())
 
-        def cluster_list(b) -> None:
-            rows = self.read(self.host.clusters, b["st"], b["dc"], b["bc"], days[b["st"]])
+        def fetch_clusters(host, b):
+            return host.clusters(b["st"], b["dc"], b["bc"], days[b["st"]])
+
+        def put_clusters(b, rows) -> None:
             if rows is not None:
                 ST.put_clusters(self.db, b["st"], b["dc"], b["bc"], days[b["st"]], rows, now_utc())
+
+        def cluster_lists(blocks) -> None:
+            self.many(blocks, fetch_clusters, put_clusters,
+                      room=lambda inflight: self.host.sent + inflight < stop_at)
 
         half = self.host.sent + (stop_at - self.host.sent) // 2
         for d in self.db.execute("select st, dc from district where blocks_read_at is null").fetchall():
@@ -428,19 +544,15 @@ class Night:
                     "select 1 from block where clusters_read_at is null").fetchone():
                 break
             block_table(d)
-        for b in unread_blocks(self.db, filing):
-            if self.host.sent >= stop_at:
-                return
-            cluster_list(b)
+        cluster_lists(unread_blocks(self.db, filing))
+        if self.host.sent >= stop_at:
+            return
         half = self.host.sent + (stop_at - self.host.sent) // 2
         for d in self.db.execute("select st, dc from district order by blocks_read_at").fetchall():
             if self.host.sent >= half:
                 break
             block_table(d)
-        for b in self.db.execute("select st, dc, bc from block order by clusters_read_at").fetchall():
-            if self.host.sent >= stop_at:
-                return
-            cluster_list(b)
+        cluster_lists(self.db.execute("select st, dc, bc from block order by clusters_read_at").fetchall())
 
     def named(self, schools: list[tuple[str, str, str, str, str]]) -> None:
         """Schools named on the command line: find each in its block's school
@@ -492,14 +604,17 @@ class Night:
             queue.append((-age * weight, c["st"], c["cc"], c["dc"], c["bc"]))
         queue.sort()
         self.notes["clusters_known"] = len(queue)
-        for _, st, cc, dc, bc in queue:
-            if not self.host.can_send(reserve + 1):
-                return
-            self.school_table(st, dc, bc, cc, days[st])
+        self.many(((st, dc, bc, cc, days[st]) for _, st, cc, dc, bc in queue),
+                  lambda host, c: host.schools(*c),
+                  lambda c, rows: self.put_school_table(*c, rows),
+                  room=lambda inflight: self.host.can_send(reserve + inflight + 1))
 
     def school_table(self, st: str, dc: str, bc: str, cc: str, day: dt.date) -> list[dict] | None:
         """Read one cluster's schools for one day and test every row it can."""
-        rows = self.read(self.host.schools, st, dc, bc, cc, day)
+        return self.put_school_table(st, dc, bc, cc, day, self.read(self.host.schools, st, dc, bc, cc, day))
+
+    def put_school_table(self, st: str, dc: str, bc: str, cc: str, day: dt.date,
+                         rows: list[dict] | None) -> list[dict] | None:
         if rows is None:
             return None
         ST.put_school_day(self.db, st, dc, bc, cc, day, rows)
@@ -558,32 +673,56 @@ class Night:
             (self.yesterday.year, self.yesterday.month, ST.iso(month_start), stale,
              ST.iso(month_start), f"+{SETTLED_AFTER_DAYS} days"))]
         seen: set[tuple[str, str, str]] = set()
+        keys = []
         for key in owed + due:
-            if key in seen:
-                continue
-            seen.add(key)
-            if not self.host.can_send(2):
-                break
-            if self.school_detail(*key):
+            if key not in seen:
+                seen.add(key)
+                keys.append(key)
+
+        def apply(key, got) -> None:
+            if got is not None and self.put_detail(*key, *got):
                 self.db.execute("delete from owed where st=? and code=? and shift=?", key)
+
+        self.many(((key, self.enrol_place(*key)) for key in keys),
+                  lambda host, job: self.fetch_detail(host, *job),
+                  lambda job, got: apply(job[0], got),
+                  room=lambda inflight: self.host.can_send(2 * inflight + 2))
         self.notes["detail_owed"] = self.db.execute("select count(*) from owed").fetchone()[0]
 
-    def school_detail(self, st: str, code: str, shift: str) -> bool:
-        month = self.read(self.host.school_month, st, code, shift)
-        if month is None:
-            return False
-        ST.put_month(self.db, st, code, shift, month, now_utc())
+    def enrol_place(self, st: str, code: str, shift: str) -> dict:
+        """Where the school is, and the years whose enrolment was read recently
+        enough not to be asked again; read here, before the month is."""
         place = self.db.execute("select dc, bc, cc from school where st=? and code=? and shift=?",
                                 (st, code, shift)).fetchone()
         old = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=ENROL_REREAD_DAYS)).isoformat()
-        got = self.db.execute("select read_at from school_enrol where st=? and code=? and shift=? and year=?",
-                              (st, code, shift, month["year"])).fetchone()
-        if place and (got is None or got["read_at"] < old) and self.host.can_send():
-            enrol = self.read(self.host.school_enrolment, st, place["dc"], place["bc"], place["cc"], code, shift)
-            if enrol is not None:
-                ST.put_enrolment(self.db, st, code, shift, enrol, now_utc())
+        fresh = {r["year"] for r in self.db.execute(
+            "select year from school_enrol where st=? and code=? and shift=? and read_at>=?",
+            (st, code, shift, old))}
+        return {"place": dict(place) if place else None, "fresh": fresh}
+
+    def fetch_detail(self, host, key, where):
+        """The month, and the enrolment history when it is due; on any host."""
+        st, code, shift = key
+        month = host.school_month(st, code, shift)
+        enrol = None
+        place = where["place"]
+        if place and month["year"] not in where["fresh"] and host.can_send():
+            try:
+                enrol = host.school_enrolment(st, place["dc"], place["bc"], place["cc"], code, shift)
+            except (RD.Unreadable, ValueError) as e:
+                self.say(f"  unreadable: {e}")
+        return month, enrol
+
+    def put_detail(self, st: str, code: str, shift: str, month: dict, enrol: dict | None) -> bool:
+        ST.put_month(self.db, st, code, shift, month, now_utc())
+        if enrol is not None:
+            ST.put_enrolment(self.db, st, code, shift, enrol, now_utc())
         judge(self.db, st, code, shift, month["year"], month["month"], self.yesterday, self.stamp)
         return True
+
+    def school_detail(self, st: str, code: str, shift: str) -> bool:
+        got = self.read(self.fetch_detail, self.host, (st, code, shift), self.enrol_place(st, code, shift))
+        return got is not None and self.put_detail(st, code, shift, *got)
 
 
 def unread_blocks(db, filing: dict[str, float]) -> list:
@@ -670,9 +809,10 @@ def judge(db, st: str, code: str, shift: str, year: int, month: int, upto: dt.da
                    (json.dumps(basis, sort_keys=True), stamp, st, code, shift, row["day"], row["kind"]))
 
 
-def run(db, host: RD.Host, yesterday: dt.date, stamp: str, say=print, named=(), finder=None) -> dict:
+def run(db, host: RD.Host, yesterday: dt.date, stamp: str, say=print, named=(), finder=None,
+        spawn=None, flows: int = 0) -> dict:
     """One night. Returns the row recorded for it."""
-    night = Night(db, host, yesterday, stamp, say)
+    night = Night(db, host, yesterday, stamp, say, spawn=spawn, flows=flows)
     outcome = "complete"
     withdrawn = withdraw_by_rule(db, yesterday)
     if withdrawn:
@@ -698,6 +838,9 @@ def run(db, host: RD.Host, yesterday: dt.date, stamp: str, say=print, named=(), 
         outcome = "refused"
         night.notes["refused"] = str(e)
         say(f"::warning::the host refused; the run stops here: {e}")
+    if night.flow_note["routes"]:
+        night.notes["flows"] = night.flow_note
+        say(f"other routes: {night.flow_note}")
     if outcome == "complete" and not (night.notes.get("state_table") and night.notes.get("district_tables")):
         outcome = "partial"
     if finder is not None:
@@ -736,6 +879,22 @@ def indian_route():
     opener = EG.NET.Route(random.choice(routes[: max(1, len(routes) // 2)])).opener()
     opener.add_handler(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     return opener
+
+
+def route_openers():
+    """Openers on the pool's routes, one per route in the pool's order (the
+    best verified first), each with its own cookie jar; none without a pool.
+    Two flows never share a route, so each address keeps the reader's pace."""
+    import http.cookiejar
+    import urllib.request
+    if not os.environ.get("EDUCATION_CACHE_DIR"):
+        return
+    sys.path.insert(0, str(HERE.parent / "education"))
+    import egress as EG
+    for route in EG.NET.load_proxies(EG.pool_path("ams")):
+        opener = EG.NET.Route(route).opener()
+        opener.add_handler(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        yield opener
 
 
 def nights(db) -> list[dict]:
@@ -778,9 +937,19 @@ def main() -> int:
     budget = args.budget or next_budget(nights(db), now_utc()[:10])
     yesterday = args.day or yesterday_ist()
     print(f"reading for {yesterday}, budget {budget} requests")
-    host = RD.Host(budget=budget, deadline=time.time() + args.minutes * 60, relay=indian_route)
+    deadline = time.time() + args.minutes * 60
+    host = RD.Host(budget=budget, deadline=deadline, relay=indian_route)
+
+    openers = route_openers()
+
+    def spawn():
+        opener = next(openers, None)
+        return None if opener is None else RD.Host(deadline=deadline, opener=opener, attempts=1,
+                                                   timeout=FLOW_TIMEOUT_S)
+
     finder = UD.Finder(budget=UDISE_CAP, deadline=time.time() + (args.minutes + UDISE_MINUTES) * 60)
-    row = run(db, host, yesterday, now_utc(), named=[tuple(v.split(":")) for v in args.school], finder=finder)
+    row = run(db, host, yesterday, now_utc(), named=[tuple(v.split(":")) for v in args.school], finder=finder,
+              spawn=spawn, flows=FLOWS)
     print(json.dumps(row, indent=1))
     # A refusal is a result, not a crash: the store keeps what was read, the
     # pages are rebuilt from it, and the next night asks for half as much.

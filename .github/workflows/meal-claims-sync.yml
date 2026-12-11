@@ -228,7 +228,7 @@ jobs:
           cp .instruments-cache/proxies.txt "$RUNNER_TEMP/consent-routes.txt" 2>/dev/null || true
           rm -rf .instruments-cache
           python -I -X utf8 scripts/education/refresh_pool.py ams --seed "$RUNNER_TEMP/consent-routes.txt" \
-            --workers 1500 --max-minutes 12 --target 400 || true
+            --workers 1500 --max-minutes 12 --target 1000 || true
           echo "pool: $(wc -l < "$EDUCATION_CACHE_DIR/pools/ams.txt" 2>/dev/null || echo 0) routes"
 
       - name: Read the sources
@@ -242,7 +242,7 @@ jobs:
           # only shape it may have before it becomes an argument.
           args=()
           if [ -n "$BUDGET" ]; then
-            [[ "$BUDGET" =~ ^[0-9]{1,4}$ ]] || { echo "::error::budget must be a number"; exit 1; }
+            [[ "$BUDGET" =~ ^[0-9]{1,5}$ ]] || { echo "::error::budget must be a number"; exit 1; }
             args+=(--budget "$BUDGET")
           fi
           for school in $SCHOOLS; do

@@ -596,6 +596,57 @@ def test_a_flag_the_rule_still_raises_is_kept() -> None:
     folder.cleanup()
 
 
+def snapshot(db) -> dict:
+    return {t: sorted(tuple(r) for r in db.execute(q)) for t, q in {
+        "flag": "select st, code, shift, day, kind from flag",
+        "cluster_read": "select st, cc, day, schools, tested, over from cluster_read",
+        "school_month": "select st, code, shift, year, month from school_month",
+        "owed": "select st, code, shift from owed",
+    }.items()}
+
+
+def test_many_routes_read_what_one_route_reads() -> None:
+    print("several routes at once")
+    _, one = fresh_store()
+    SY.run(one, PretendHost(budget=300), YESTERDAY, "2026-11-20T01:00:00+00:00", say=quiet)
+    _, many = fresh_store()
+    extra = []
+
+    def spawn():
+        extra.append(PretendHost(budget=10**6))
+        return extra[-1]
+
+    host = PretendHost(budget=300)
+    row = SY.run(many, host, YESTERDAY, "2026-11-20T01:00:00+00:00", say=quiet, spawn=spawn, flows=4)
+    check("the night is complete", row["outcome"] == "complete", row)
+    check("the store holds what one route read", snapshot(many) == snapshot(one),
+          {k: (len(v), len(snapshot(one)[k])) for k, v in snapshot(many).items()})
+    check("the other routes did the bulk reads", sum(h.sent for h in extra) > 0)
+    check("their requests count against the budget",
+          host.sent <= host.budget and row["sent"] == host.sent, (host.sent, row["sent"]))
+    check("the night records them", row["notes"]["flows"]["routes"] == len(extra), row["notes"].get("flows"))
+
+
+def test_a_refused_route_is_put_down_and_the_night_goes_on() -> None:
+    print("a refused route among several")
+    _, one = fresh_store()
+    SY.run(one, PretendHost(budget=300), YESTERDAY, "2026-11-20T01:00:00+00:00", say=quiet)
+    _, db = fresh_store()
+    made = []
+
+    def spawn():
+        # the first route is refused at once; the rest answer
+        made.append(PretendHost(budget=10**6, refuse_after=0 if not made else None))
+        return made[-1]
+
+    row = SY.run(db, PretendHost(budget=300), YESTERDAY, "2026-11-20T01:00:00+00:00", say=quiet,
+                 spawn=spawn, flows=2)
+    check("the night is not ended by another route's refusal", row["outcome"] == "complete", row)
+    check("the refused route was put down", row["notes"]["flows"]["put_down"] == 1, row["notes"]["flows"])
+    check("it was asked once and never again", made[0].sent == 1, made[0].sent)
+    check("what it was asked was read on another route", snapshot(db) == snapshot(one))
+
+
 def main() -> int:
     for fn in (test_budget_rises_slowly_and_falls_fast,
                test_a_night_stays_inside_its_budget, test_cluster_lists_do_not_wait_for_every_district,
@@ -611,6 +662,8 @@ def main() -> int:
                test_a_named_school_is_read,
                test_a_silent_host_is_asked_by_another_route,
                test_store_round_trip,
+               test_many_routes_read_what_one_route_reads,
+               test_a_refused_route_is_put_down_and_the_night_goes_on,
                test_the_second_source_keeps_only_what_it_may):
         fn()
     print()
