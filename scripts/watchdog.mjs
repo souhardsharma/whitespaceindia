@@ -251,7 +251,9 @@ async function checkDeploys() {
     pages ? `${head.slice(0, 7)}: ${pages.status} ${pages.conclusion ?? ""}`.trim() : `${head.slice(0, 7)}: no Pages check yet (${Math.round(commitAge)} min old)`,
   );
 
-  const deps = await gh(`repos/${REPO}/deployments?per_page=5`);
+  // Pages adds a deployment for every push, and Render skips commits it ignores
+  // (render.yaml), so the backend's latest can be many deployments back.
+  const deps = await gh(`repos/${REPO}/deployments?per_page=100`);
   const backend = deps.find((d) => /backend/.test(d.environment));
   if (!backend) return record("Render deploy of main", false, "no Render deployment found");
   const statuses = await gh(`repos/${REPO}/deployments/${backend.id}/statuses?per_page=1`);
