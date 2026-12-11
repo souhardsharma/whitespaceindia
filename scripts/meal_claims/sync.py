@@ -29,10 +29,13 @@ itself over clean nights (`next_budget`); a refusal on the night's own route
 ends the run at once and halves the next night's.
 
 The bulk passes (cluster lists, school tables, school months) are read on
-up to `FLOWS` Indian routes at once, each with its own session and the
-reader's pace. A route that is refused or goes silent is put down and another
-taken, at most `FLOW_REPLACEMENTS` times the flow count; the night's own
-route is never one of them, so a refusal of it still ends the run.
+several sessions at once, each with its own cookie jar and the reader's
+pace: `DIRECT_FLOWS` from the runner's own address, which the host answers,
+then Indian routes from the pool. A borrowed route that is refused or goes
+silent is put down and another taken, at most `FLOW_REPLACEMENTS` times the
+flow count. A refusal of the runner's address, on any of its sessions, ends
+the run as before. The school tables take at most half the time left when
+they start, so the school months owed are always read.
 
     python scripts/meal_claims/sync.py --store <dir>/store.sqlite
 """
@@ -84,7 +87,10 @@ UDISE_CAP = 300             # requests a night to the second source, UDISE+
 UDISE_MINUTES = 10          # ... and the time it may take after the meal system's
 UDISE_REFRESH_DAYS = 120    # its records are filed once a year; a school is asked again after this long
 FAULTY_FAIL_AFTER = 3       # this many nights running not read whole, and the job goes red
-FLOWS = int(os.environ.get("MEAL_FLOWS", "64"))   # routes read at once in the bulk passes
+FLOWS = int(os.environ.get("MEAL_FLOWS", "64"))   # sessions read at once in the bulk passes
+# ... of which this many from the runner's own address. Borrowed routes
+# answered 22 of 76 requests on 2026-12-11; the runner's address answered all.
+DIRECT_FLOWS = int(os.environ.get("MEAL_DIRECT_FLOWS", "12"))
 FLOW_REPLACEMENTS = 3       # a put-down route is replaced at most this many times the flow count
 FLOW_TIMEOUT_S = 30         # a borrowed route answers within this or is put down
 
@@ -310,9 +316,10 @@ class Night:
 
         task_counts: dict[int, tuple] = {}
         busy: dict = {}
+        refused = None
         with CF.ThreadPoolExecutor(max_workers=self.flows) as pool:
             while True:
-                while not out_of_time and len(busy) < self.flows and room(len(busy)):
+                while not out_of_time and refused is None and len(busy) < self.flows and room(len(busy)):
                     host = self._flow()
                     if host is None:
                         break
@@ -335,6 +342,8 @@ class Night:
                     if isinstance(error, RD.OutOfBudget):
                         out_of_time = True
                         self.idle.append(host)
+                    elif isinstance(error, RD.Refused) and getattr(host, "direct", False):
+                        refused = error   # the runner's own address: the night ends
                     elif isinstance(error, RD.Refused) or getattr(host, "_silent_in_a_row", 0):
                         # Refused or silent: this route is not asked again tonight,
                         # and what it was asked goes to another route once.
@@ -348,8 +357,15 @@ class Night:
                     if error is not None and not isinstance(error, RD.OutOfBudget):
                         self.notes["unreadable"] += 1
                     apply(item, answer)
+        if refused is not None:
+            raise refused
         if out_of_time:
             raise RD.OutOfBudget()
+        # Every session put down with items left: the night's own host reads on.
+        for item in [*again, *items]:
+            if not room(0):
+                return
+            apply(item, self.read(fetch, self.host, item))
 
     def run_pass(self, name: str, fn) -> None:
         before = self.host.sent
@@ -604,10 +620,16 @@ class Night:
             queue.append((-age * weight, c["st"], c["cc"], c["dc"], c["bc"]))
         queue.sort()
         self.notes["clusters_known"] = len(queue)
+        # Half the time left, so the months owed are read after it (on
+        # 2026-12-11 a 60,000 budget let the tables take the whole night).
+        clock = getattr(self.host, "clock", time.time)
+        deadline = getattr(self.host, "deadline", None)
+        until = None if deadline is None else clock() + (deadline - clock()) / 2
         self.many(((st, dc, bc, cc, days[st]) for _, st, cc, dc, bc in queue),
                   lambda host, c: host.schools(*c),
                   lambda c, rows: self.put_school_table(*c, rows),
-                  room=lambda inflight: self.host.can_send(reserve + inflight + 1))
+                  room=lambda inflight: self.host.can_send(reserve + inflight + 1)
+                  and (until is None or clock() < until))
 
     def school_table(self, st: str, dc: str, bc: str, cc: str, day: dt.date) -> list[dict] | None:
         """Read one cluster's schools for one day and test every row it can."""
@@ -941,8 +963,15 @@ def main() -> int:
     host = RD.Host(budget=budget, deadline=deadline, relay=indian_route)
 
     openers = route_openers()
+    direct_made = 0
 
     def spawn():
+        nonlocal direct_made
+        if direct_made < DIRECT_FLOWS:
+            direct_made += 1
+            flow = RD.Host(deadline=deadline)   # the runner's address, a session of its own
+            flow.direct = True
+            return flow
         opener = next(openers, None)
         return None if opener is None else RD.Host(deadline=deadline, opener=opener, attempts=1,
                                                    timeout=FLOW_TIMEOUT_S)

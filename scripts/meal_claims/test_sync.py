@@ -647,6 +647,39 @@ def test_a_refused_route_is_put_down_and_the_night_goes_on() -> None:
     check("what it was asked was read on another route", snapshot(db) == snapshot(one))
 
 
+def test_a_refusal_of_the_runners_address_on_any_session_ends_the_night() -> None:
+    print("a refused session of the runner's own address")
+    _, db = fresh_store()
+
+    def spawn():
+        flow = PretendHost(budget=10**6, refuse_after=0)
+        flow.direct = True
+        return flow
+
+    row = SY.run(db, PretendHost(budget=300), YESTERDAY, "2026-11-20T01:00:00+00:00", say=quiet,
+                 spawn=spawn, flows=2)
+    check("the night ends refused", row["outcome"] == "refused", row["outcome"])
+
+
+def test_the_night_host_reads_on_when_every_route_is_put_down() -> None:
+    print("every borrowed route put down")
+    _, one = fresh_store()
+    SY.run(one, PretendHost(budget=300), YESTERDAY, "2026-11-20T01:00:00+00:00", say=quiet)
+    _, db = fresh_store()
+    made = []
+
+    def spawn():
+        if len(made) >= 2:
+            return None
+        made.append(PretendHost(budget=10**6, refuse_after=0))
+        return made[-1]
+
+    row = SY.run(db, PretendHost(budget=300), YESTERDAY, "2026-11-20T01:00:00+00:00", say=quiet,
+                 spawn=spawn, flows=2)
+    check("the night is complete", row["outcome"] == "complete", row["outcome"])
+    check("nothing is left unread for it", snapshot(db) == snapshot(one))
+
+
 def main() -> int:
     for fn in (test_budget_rises_slowly_and_falls_fast,
                test_a_night_stays_inside_its_budget, test_cluster_lists_do_not_wait_for_every_district,
@@ -664,6 +697,8 @@ def main() -> int:
                test_store_round_trip,
                test_many_routes_read_what_one_route_reads,
                test_a_refused_route_is_put_down_and_the_night_goes_on,
+               test_a_refusal_of_the_runners_address_on_any_session_ends_the_night,
+               test_the_night_host_reads_on_when_every_route_is_put_down,
                test_the_second_source_keeps_only_what_it_may):
         fn()
     print()
