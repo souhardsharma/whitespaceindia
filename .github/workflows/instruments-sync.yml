@@ -274,7 +274,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 12
         run: |
-          python scripts/instruments/refresh_proxies.py --out "$INSTRUMENTS_CACHE_DIR/proxies.txt" --workers 4000 --max-minutes 10 --target 400 || true
+          python scripts/instruments/refresh_proxies.py --out "$INSTRUMENTS_CACHE_DIR/proxies.txt" --workers 4000 --max-minutes 10 --target 1500 || true
           echo "pool: $(wc -l < "$INSTRUMENTS_CACHE_DIR/proxies.txt" 2>/dev/null || echo 0) routes"
 
       - name: Sync
@@ -304,7 +304,7 @@ jobs:
           (
             while true; do
               sleep 900
-              python scripts/instruments/refresh_proxies.py --out "$INSTRUMENTS_CACHE_DIR/proxies.txt" --workers 1000 --max-minutes 8 --target 400 || true
+              python scripts/instruments/refresh_proxies.py --out "$INSTRUMENTS_CACHE_DIR/proxies.txt" --workers 1000 --max-minutes 8 --target 1500 || true
               echo "[pool] $(date -u +%H:%M) refreshed: $(wc -l < "$INSTRUMENTS_CACHE_DIR/proxies.txt") routes"
             done
           ) > "$RUNNER_TEMP/refresher.log" 2>&1 &
@@ -474,7 +474,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 12
         run: |
-          python scripts/instruments/refresh_proxies.py --out "$INSTRUMENTS_CACHE_DIR/proxies.txt" --workers 4000 --max-minutes 10 --target 400 || true
+          python scripts/instruments/refresh_proxies.py --out "$INSTRUMENTS_CACHE_DIR/proxies.txt" --workers 4000 --max-minutes 10 --target 1500 || true
           echo "pool: $(wc -l < "$INSTRUMENTS_CACHE_DIR/proxies.txt" 2>/dev/null || echo 0) routes"
 
       - name: Ask PARIVESH, route by route
