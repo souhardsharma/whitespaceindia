@@ -61,7 +61,7 @@ const FIELDS: [string, string][] = [
   ["status", "Position in the shard's statuses list, which holds each status exactly as the register writes it."],
   ["date", "The register's submission date (moves forward on re-submission)."],
   ["auth", "Position in the authorities list: SEIAA (the State Environment Impact Assessment Authority) or MoEFCC (the Ministry of Environment, Forest and Climate Change)."],
-  ["cert", "Path of the clearance letter, to be appended to certPrefix. It is empty when no letter is published."],
+  ["cert", "Path of the clearance letter, to be appended to certPrefix. It is empty when no letter is published, and a full address when the register gives the letter on another server."],
   ["dc", "Census 2011 district the profile is placed in."],
   ["dall", "Every district the filing names, when more than one."],
   ["sd", "Census 2011 sub-districts the filing names."],

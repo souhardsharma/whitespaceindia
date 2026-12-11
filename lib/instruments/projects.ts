@@ -63,6 +63,13 @@ function fieldIndex(shard: RawShard) {
 type FieldIndex = ReturnType<typeof fieldIndex>;
 
 /** Everything a list or a search result needs, and nothing per-proposal. */
+/** A letter's address. The register gives a few as a full address on another
+ *  server (2515249: http://164.100.213.216/...), and those are used as given. */
+export function certificateUrl(prefix: string, cert: string): string | null {
+  if (!cert) return null;
+  return /^https?:\/\//.test(cert) ? cert : prefix + cert;
+}
+
 function buildSummary(
   r: unknown[],
   I: FieldIndex,
@@ -88,7 +95,7 @@ function buildSummary(
       r[I.auth] === null || r[I.auth] === undefined
         ? null
         : shard.authorities[r[I.auth] as number] ?? null,
-    certificateUrl: cert ? shard.certPrefix + cert : null,
+    certificateUrl: certificateUrl(shard.certPrefix, cert),
     district: (r[I.dc] as number) ?? null,
     allDistricts: (r[I.dall] as number[]) ?? null,
     subdistricts: (r[I.sd] as number[]) ?? null,

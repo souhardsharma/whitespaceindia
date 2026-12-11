@@ -208,7 +208,8 @@ def main() -> None:
         shard = json.loads(shard_path.read_text(encoding="utf-8"))
         F = {n: i for i, n in enumerate(shard["fields"])}
         for row in shard["rows"]:
-            if row[F["dc"]] is None or not row[F["cert"]]:
+            # A letter the register gives on another server is not PARIVESH's to fetch.
+            if row[F["dc"]] is None or not row[F["cert"]] or "://" in row[F["cert"]]:
                 continue
             candidates.append({
                 "id": row[F["id"]],

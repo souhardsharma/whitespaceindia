@@ -69,7 +69,8 @@ def audit_consent(out: Path, minutes: int) -> dict:
                               "no": row[f["no"]], "name": row[f["name"]], "agency": row[f["agency"]],
                               "sector": shard["sectors"][row[f["sector"]]], "cat": row[f["cat"]],
                               "auth": shard["authorities"][auth] if auth is not None else None,
-                              "cert": (shard["certPrefix"] + row[f["cert"]]) if row[f["cert"]] else ""}
+                              "cert": ("" if not row[f["cert"]] else row[f["cert"]] if "://" in row[f["cert"]]
+                                       else shard["certPrefix"] + row[f["cert"]])}
             site_state_of[pid] = shard["state"]
             previous.append({"sector": shard["sectors"][row[f["sector"]]],
                              "dateOfSubmission": row[f["date"]]})
@@ -112,7 +113,7 @@ def audit_consent(out: Path, minutes: int) -> dict:
                     "agency": scrub_contact(rec.get("nameOfUserAgency"))[0],
                     "sector": rec.get("sector") or "", "cat": rec.get("category"),
                     "auth": auth if auth in B.AUTHORITIES else None,
-                    "cert": cert if cert.startswith(B.CERT_PREFIX) else ""}
+                    "cert": cert}
 
     def after_read(text: str) -> bool:
         try:
