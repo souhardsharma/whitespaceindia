@@ -166,11 +166,14 @@ def audit_consent(out: Path, minutes: int) -> dict:
 
 # ---------------------------------------------------------------- meal
 
-def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "national")) -> dict:
-    """Compare the site with mdmhp ("states") and the national AMS ("national").
+def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "flags", "national"),
+               shard: tuple[int, int] = (0, 1)) -> dict:
+    """Compare the site with mdmhp ("states" for its tables, "flags" for the
+    flagged schools) and the national AMS ("national").
 
-    The two are different hosts, so each part can run on its own runner at
-    the same time; with one part the report is written under its own name.
+    Each part can run on its own runner at the same time, and "flags" can be
+    split by school (`shard`), each runner its own address and budget; with
+    one part the report is written under its own name.
     """
     sys.path.insert(0, str(ROOT / "scripts" / "meal_claims"))
     sys.path.insert(0, str(ROOT / "scripts" / "education"))
@@ -253,9 +256,10 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "nat
         # 3. Every district and block table, on the day the site shows for it
         report["areas"] = compare_areas(host, site_states, deadline)
 
-        # 4. Every flag of this month against the school's own month on the source
+    if "flags" in parts:
+        # Every flag of this month against the school's own month on the source
         codes = {name: st for st, (name, _) in RD.STATES.items()}
-        report["flags"] = compare_flags(host, site_states["day"], deadline, codes)
+        report["flags"] = compare_flags(host, site_states["day"], deadline, codes, shard)
 
     if "national" in parts:
         # 3. The national system: every State's row, and Delhi's district table
@@ -345,6 +349,7 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "nat
                          f"{len(e.get('differ', []))} differ; {e.get('errors') or e.get('error') or 'no errors'}")
             for d in e.get("differ", [])[:5]:
                 lines.append(f"  - {d.get('district') or d.get('block')} {d['day']}: source {d['source']} / site {d['site']}")
+    if "flags" in parts:
         fl = report["flags"]
         lines += ["", f"### Flags of {fl['month']} against each school's own month: "
                   f"{fl.get('checked', 0)} of {fl.get('schools', fl.get('flags'))} schools checked, "
@@ -362,7 +367,9 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "nat
             for d in (e.get("differ") or [])[:5]:
                 lines.append(f"  - {d}")
     lines += ["", f"Notes: {report['notes'][:20]}"]
-    write(out, "meal" if "states" in parts else "meal-national", report, lines)
+    name = ("meal" if "states" in parts else "meal-national" if "national" in parts
+            else f"meal-flags-{shard[0]}")
+    write(out, name, report, lines)
     return report
 
 
@@ -423,12 +430,14 @@ def compare_areas(host, site_states: dict, deadline: float) -> dict:
     return out
 
 
-def compare_flags(host, site_day: str, deadline: float, codes: dict[str, str]) -> dict:
+def compare_flags(host, site_day: str, deadline: float, codes: dict[str, str],
+                  shard: tuple[int, int] = (0, 1)) -> dict:
     """The meals each flag of the site's month quotes, against the same
     school's month as the source serves it now (only the current month is
     served, so earlier months cannot be checked this way). `codes` maps a
     State's name to its code on the source: a school code's first digits are
-    not it (Himachal's schools begin 20 and 21, its code is 02)."""
+    not it (Himachal's schools begin 20 and 21, its code is 02). `shard` (i, n)
+    checks the schools whose code is i modulo n."""
     import csv
     import io
     month = site_day[:7]
@@ -440,7 +449,7 @@ def compare_flags(host, site_day: str, deadline: float, codes: dict[str, str]) -
         return {"month": month, "note": "the source serves only the current month", "flags": len(rows)}
     by_school: dict[tuple, list] = defaultdict(list)
     for row in rows:
-        if row["still_stands"] == "yes":
+        if row["still_stands"] == "yes" and int(row["school_code"]) % shard[1] == shard[0]:
             by_school[(codes[row["state"]], row["school_code"], row["shift"])].append(row)
     checked, differ, errors = 0, [], []
     for (st, code, shift), flags in by_school.items():
@@ -459,7 +468,8 @@ def compare_flags(host, site_day: str, deadline: float, codes: dict[str, str]) -
             if f["meals_reported"] and served != int(f["meals_reported"]):
                 differ.append({"school": f"{code}-{shift}", "date": f["date"], "flag": f["flag"],
                                "site_meals": int(f["meals_reported"]), "source_meals": served})
-    return {"month": month, "schools": len(by_school), "checked": checked, "differ": differ, "errors": errors[:30]}
+    return {"month": month, "shard": f"{shard[0]}/{shard[1]}", "schools": len(by_school),
+            "checked": checked, "differ": differ, "errors": errors[:30]}
 
 
 def _try(fn, body):
@@ -481,13 +491,17 @@ def main() -> int:
     ap.add_argument("part", choices=["consent", "meal"])
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--minutes", type=int, default=60)
-    ap.add_argument("--only", choices=["states", "national"],
-                    help="meal: read one source only (the workflow runs the two side by side)")
+    ap.add_argument("--only", choices=["states", "flags", "national"],
+                    help="meal: one part only (the workflow runs them side by side)")
+    ap.add_argument("--shard", default="0/1", help="meal flags: I/N, the schools whose code is I modulo N")
     a = ap.parse_args()
     if a.part == "consent":
         audit_consent(a.out, a.minutes)
     else:
-        audit_meal(a.out, a.minutes, (a.only,) if a.only else ("states", "national"))
+        i, n = (int(x) for x in a.shard.split("/"))
+        if not 0 <= i < n:
+            ap.error(f"--shard {a.shard}: I must be 0 to N-1")
+        audit_meal(a.out, a.minutes, (a.only,) if a.only else ("states", "flags", "national"), (i, n))
     return 0
 
 

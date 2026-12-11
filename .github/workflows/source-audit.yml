@@ -79,14 +79,22 @@ jobs:
     permissions:
       contents: read
       actions: read
-    # The two sources are different hosts, read side by side on two runners.
-    # mdmhp waits for the nightly meal sync; the national read has its own queue.
+    # Side by side on separate runners: mdmhp's tables, mdmhp's flagged schools
+    # in four slices (each runner its own address and budget), and the national
+    # system. The tables wait for the nightly meal sync; a flag slice has its
+    # own queue, so dispatch the audit after the night's meal sync has ended.
     strategy:
       fail-fast: false
       matrix:
-        only: [states, national]
+        include:
+          - {only: states, shard: "0/1", key: states, group: meal-claims-sync}
+          - {only: national, shard: "0/1", key: national, group: meal-audit-national}
+          - {only: flags, shard: "0/4", key: flags-0, group: meal-audit-flags-0}
+          - {only: flags, shard: "1/4", key: flags-1, group: meal-audit-flags-1}
+          - {only: flags, shard: "2/4", key: flags-2, group: meal-audit-flags-2}
+          - {only: flags, shard: "3/4", key: flags-3, group: meal-audit-flags-3}
     concurrency:
-      group: ${{ matrix.only == 'states' && 'meal-claims-sync' || 'meal-audit-national' }}
+      group: ${{ matrix.group }}
       cancel-in-progress: false
     env:
       EDUCATION_CACHE_DIR: ${{ github.workspace }}/.education-cache
@@ -129,6 +137,7 @@ jobs:
       - name: Read the meal sources and compare with the site
         env:
           ONLY: ${{ matrix.only }}
+          SHARD: ${{ matrix.shard }}
         run: |
           refresher=""
           if [ "$ONLY" = national ]; then
@@ -141,7 +150,7 @@ jobs:
             refresher=$!
           fi
           status=0
-          python -I -X utf8 scripts/audit/source_audit.py meal --only "$ONLY" --out audit --minutes 100 || status=$?
+          python -I -X utf8 scripts/audit/source_audit.py meal --only "$ONLY" --shard "$SHARD" --out audit --minutes 100 || status=$?
           if [ -n "$refresher" ]; then
             kill "$refresher" 2>/dev/null || true
             pkill -f refresh_pool.py || true
@@ -154,6 +163,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: source-audit-meal-${{ matrix.only }}
+          name: source-audit-meal-${{ matrix.key }}
           path: audit
           retention-days: 14
