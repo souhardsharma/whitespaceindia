@@ -309,7 +309,10 @@ def audit_meal(out: Path, minutes: int, parts: tuple[str, ...] = ("states", "fla
             if flow is None:
                 break
             try:
-                for day in days[:2]:
+                # The site's own latest two days: after midnight IST the source
+                # already shows a day the site has not read yet.
+                site_day = dt.date.fromisoformat(nat["day"])
+                for day in (site_day, site_day - dt.timedelta(days=1)):
                     top = flow.states(day)
                     for r in top["rows"]:
                         source_name[BD.national_name(r["name"])] = r["name"]
