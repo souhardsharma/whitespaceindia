@@ -1,12 +1,12 @@
 {
- "checked_at": "2026-12-11T10:50:08.481021+00:00",
- "last_attempt": "2026-12-11T11:38:54.916366+00:00",
- "complete": true,
- "register_complete": true,
- "sectors_unreachable": 0,
+ "checked_at": "2026-12-12T02:29:12.803335+00:00",
+ "last_attempt": "2026-12-12T05:59:02.466598+00:00",
+ "complete": false,
+ "register_complete": false,
+ "sectors_unreachable": 6,
  "window": "full sweep",
- "proposals_published": 95556,
- "new_since_last_check": 18,
- "updated_since_last_check": 172,
+ "proposals_published": 95618,
+ "new_since_last_check": 17,
+ "updated_since_last_check": 209,
  "resolution_rate_pct": 99.71
 }
