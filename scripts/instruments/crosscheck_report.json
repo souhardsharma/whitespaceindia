@@ -1,41 +1,35 @@
 {
- "generated_at": "2026-12-12T06:19:32.174819+00:00",
+ "generated_at": "2026-12-14T06:20:52.935238+00:00",
  "purpose": "Tests the district the instrument reports against the district named in the regulator's signed clearance letter - a different document, not the applicant's own form. Corroborates or refutes the single source the whole profile depends on.",
- "sampled": 85,
+ "sampled": 106,
  "requested": 150,
  "stopped_early": true,
- "seconds": 1200.0,
+ "seconds": 1289.4,
  "outcomes": {
-  "agree": 34,
-  "disagree": 4,
-  "no-district-in-letter": 9,
-  "no-location-text": 1,
-  "download-failed": 37,
+  "agree": 47,
+  "disagree": 5,
+  "no-district-in-letter": 23,
+  "no-location-text": 0,
+  "download-failed": 31,
   "unreadable": 0,
   "no-text-layer": 0
  },
  "download_failures": {
-  "transport": 37
+  "transport": 31
  },
- "comparable": 38,
- "agreement_rate_pct": 89.47,
+ "comparable": 52,
+ "agreement_rate_pct": 90.38,
  "agreement_by_resolution_method": {
   "v": {
-   "agree": 29,
-   "comparable": 32,
-   "sampled": 65,
-   "rate_pct": 90.62
+   "agree": 41,
+   "comparable": 45,
+   "sampled": 85,
+   "rate_pct": 91.11
   },
   "s": {
-   "agree": 3,
-   "comparable": 3,
-   "sampled": 15,
-   "rate_pct": 100.0
-  },
-  "c": {
-   "agree": 2,
-   "comparable": 2,
-   "sampled": 4,
+   "agree": 6,
+   "comparable": 6,
+   "sampled": 18,
    "rate_pct": 100.0
   },
   "t": {
@@ -43,30 +37,15 @@
    "comparable": 1,
    "sampled": 1,
    "rate_pct": 0.0
+  },
+  "c": {
+   "agree": 0,
+   "comparable": 0,
+   "sampled": 2,
+   "rate_pct": null
   }
  },
  "disagreements": [
-  {
-   "proposalNo": "SIA/RJ/MIN/588929/2026",
-   "state": "RAJASTHAN",
-   "claimed": 122,
-   "foundInLetter": [
-    110,
-    112
-   ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/Kalka_Granite/2/1238313204/V_0_SIA_RJ_MIN_588929_2026_1238313210_-signed.pdf"
-  },
-  {
-   "proposalNo": "SIA/MH/MIN/449182/2024",
-   "state": "MAHARASHTRA",
-   "claimed": 522,
-   "foundInLetter": [
-    505
-   ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/SARDAR_PATHAN/5/17616177/V_0_SIA_MH_MIN_449182_2024_17616178_-signed.pdf"
-  },
   {
    "proposalNo": "SIA/AS/MIN/503513/2024",
    "state": "ASSAM",
@@ -78,14 +57,44 @@
    "certificate": "https://parivesh.nic.in/certificates/brahmaputra_mk_pusphas_(jv)/229/110521641/V_null_SIA_AS_MIN_503513_2024_110521646_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/MH/INFRA2/579876/2026",
+   "proposalNo": "SIA/GJ/MIN/498013/2024",
+   "state": "GUJARAT",
+   "claimed": 477,
+   "foundInLetter": [
+    473
+   ],
+   "method": "v",
+   "certificate": "https://parivesh.nic.in/certificates/keshavbhai_odedara/246/105191099/V_0_SIA_GJ_MIN_498013_2024_105191100_-signed.pdf"
+  },
+  {
+   "proposalNo": "SIA/GJ/MIN/499487/2024",
+   "state": "GUJARAT",
+   "claimed": 486,
+   "foundInLetter": [
+    473
+   ],
+   "method": "v",
+   "certificate": "https://parivesh.nic.in/certificates/VANZARASHANTABEN/246/107885460/V_0_SIA_GJ_MIN_499487_2024_107885461_-signed.pdf"
+  },
+  {
+   "proposalNo": "SIA/AS/IND1/484198/2024",
+   "state": "ASSAM",
+   "claimed": 322,
+   "foundInLetter": [
+    321
+   ],
+   "method": "v",
+   "certificate": "https://parivesh.nic.in/certificates/_TAJ_CEMENT_MANUFACTURING_PRIVATE_LIMITED/2/79167597/V_0_SIA_AS_IND1_484198_2024_79167607_-signed.pdf"
+  },
+  {
+   "proposalNo": "IA/MH/INFRA2/462569/2024",
    "state": "MAHARASHTRA",
    "claimed": 520,
    "foundInLetter": [
     519
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/Murji_Bhanji_gami/5/1228736570/V_0_SIA_MH_INFRA2_579876_2026_1228736571_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/_NMS_ENTERPRISES/5/46096541/V_1_IA_MH_INFRA2_462569_2024_46096544_-signed.pdf"
   }
  ],
  "method_notes": [
