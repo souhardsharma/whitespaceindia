@@ -1,44 +1,44 @@
 {
- "generated_at": "2026-12-14T06:20:52.935238+00:00",
+ "generated_at": "2026-12-15T06:21:59.641493+00:00",
  "purpose": "Tests the district the instrument reports against the district named in the regulator's signed clearance letter - a different document, not the applicant's own form. Corroborates or refutes the single source the whole profile depends on.",
- "sampled": 106,
+ "sampled": 100,
  "requested": 150,
  "stopped_early": true,
- "seconds": 1289.4,
+ "seconds": 1356.8,
  "outcomes": {
-  "agree": 47,
-  "disagree": 5,
-  "no-district-in-letter": 23,
+  "agree": 53,
+  "disagree": 4,
+  "no-district-in-letter": 18,
   "no-location-text": 0,
-  "download-failed": 31,
+  "download-failed": 25,
   "unreadable": 0,
   "no-text-layer": 0
  },
  "download_failures": {
-  "transport": 31
+  "transport": 25
  },
- "comparable": 52,
- "agreement_rate_pct": 90.38,
+ "comparable": 57,
+ "agreement_rate_pct": 92.98,
  "agreement_by_resolution_method": {
   "v": {
-   "agree": 41,
-   "comparable": 45,
-   "sampled": 85,
-   "rate_pct": 91.11
+   "agree": 38,
+   "comparable": 41,
+   "sampled": 73,
+   "rate_pct": 92.68
   },
   "s": {
-   "agree": 6,
-   "comparable": 6,
-   "sampled": 18,
-   "rate_pct": 100.0
-  },
-  "t": {
-   "agree": 0,
-   "comparable": 1,
-   "sampled": 1,
-   "rate_pct": 0.0
+   "agree": 14,
+   "comparable": 15,
+   "sampled": 22,
+   "rate_pct": 93.33
   },
   "c": {
+   "agree": 1,
+   "comparable": 1,
+   "sampled": 3,
+   "rate_pct": 100.0
+  },
+  "a": {
    "agree": 0,
    "comparable": 0,
    "sampled": 2,
@@ -47,54 +47,44 @@
  },
  "disagreements": [
   {
-   "proposalNo": "SIA/AS/MIN/503513/2024",
+   "proposalNo": "SIA/AS/INFRA2/585244/2026",
    "state": "ASSAM",
-   "claimed": 304,
+   "claimed": 322,
    "foundInLetter": [
     321
    ],
-   "method": "t",
-   "certificate": "https://parivesh.nic.in/certificates/brahmaputra_mk_pusphas_(jv)/229/110521641/V_null_SIA_AS_MIN_503513_2024_110521646_-signed.pdf"
+   "method": "s",
+   "certificate": "https://parivesh.nic.in/certificates/_MYRIAD_DEVELOPERS/5/1235093984/V_0_SIA_AS_INFRA2_585244_2026_1235093985_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/GJ/MIN/498013/2024",
+   "proposalNo": "SIA/GJ/IND3/487488/2024",
    "state": "GUJARAT",
-   "claimed": 477,
+   "claimed": 476,
    "foundInLetter": [
     473
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/keshavbhai_odedara/246/105191099/V_0_SIA_GJ_MIN_498013_2024_105191100_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/HITESHBHAI_RAMNIKBHAI_BHAlodiya/37/83682359/V_0_SIA_GJ_IND3_487488_2024_83682361_-signed.pdf"
   },
   {
-   "proposalNo": "SIA/GJ/MIN/499487/2024",
+   "proposalNo": "SIA/UK/IND3/530690/2025",
+   "state": "UTTARAKHAND",
+   "claimed": 68,
+   "foundInLetter": [
+    60
+   ],
+   "method": "v",
+   "certificate": "https://parivesh.nic.in/certificates/forace_polymers__pvt_ltd/5/123009764/V_0_SIA_UK_IND3_530690_2025_123009765_-signed.pdf"
+  },
+  {
+   "proposalNo": "SIA/GJ/MIN/453780/2023",
    "state": "GUJARAT",
    "claimed": 486,
    "foundInLetter": [
     473
    ],
    "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/VANZARASHANTABEN/246/107885460/V_0_SIA_GJ_MIN_499487_2024_107885461_-signed.pdf"
-  },
-  {
-   "proposalNo": "SIA/AS/IND1/484198/2024",
-   "state": "ASSAM",
-   "claimed": 322,
-   "foundInLetter": [
-    321
-   ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/_TAJ_CEMENT_MANUFACTURING_PRIVATE_LIMITED/2/79167597/V_0_SIA_AS_IND1_484198_2024_79167607_-signed.pdf"
-  },
-  {
-   "proposalNo": "IA/MH/INFRA2/462569/2024",
-   "state": "MAHARASHTRA",
-   "claimed": 520,
-   "foundInLetter": [
-    519
-   ],
-   "method": "v",
-   "certificate": "https://parivesh.nic.in/certificates/_NMS_ENTERPRISES/5/46096541/V_1_IA_MH_INFRA2_462569_2024_46096544_-signed.pdf"
+   "certificate": "https://parivesh.nic.in/certificates/SHRI_PRAVINBHAI_RATHVA/2/27890612/V_0_SIA_GJ_MIN_453780_2023_27890615_-signed.pdf"
   }
  ],
  "method_notes": [
