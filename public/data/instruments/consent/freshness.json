@@ -1,12 +1,12 @@
 {
- "checked_at": "2026-12-14T02:05:01.030277+00:00",
- "last_attempt": "2026-12-14T05:58:48.195730+00:00",
+ "checked_at": "2026-12-15T02:06:56.331773+00:00",
+ "last_attempt": "2026-12-15T05:58:47.294225+00:00",
  "complete": true,
  "register_complete": true,
  "sectors_unreachable": 0,
  "window": "full sweep",
- "proposals_published": 95564,
- "new_since_last_check": 11,
- "updated_since_last_check": 120,
+ "proposals_published": 95683,
+ "new_since_last_check": 76,
+ "updated_since_last_check": 752,
  "resolution_rate_pct": 99.71
 }
