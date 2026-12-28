@@ -20331,3 +20331,785 @@ date,state,district,schools,schools_reported,schools_on_holiday,enrolment,enrolm
 2026-12-26,West Bengal,Purba Bardhaman,4594,0,0,596164,0,0
 2026-12-26,West Bengal,Puruliya,4289,0,0,466618,0,0
 2026-12-26,West Bengal,Siliguri,797,0,0,109542,0,0
+2026-12-27,Andaman & Nicobar Islands,Middle and North Andamans,158,0,158,9340,0,0
+2026-12-27,Andaman & Nicobar Islands,Nicobars,54,0,54,4150,0,0
+2026-12-27,Andaman & Nicobar Islands,South Andamans,113,0,113,15289,0,0
+2026-12-27,Andhra Pradesh,Alluri Sitharama Raju,2679,0,2679,90781,0,0
+2026-12-27,Andhra Pradesh,Anakapalli,1396,0,1396,72487,0,0
+2026-12-27,Andhra Pradesh,Anantapur,1675,0,1675,145353,0,0
+2026-12-27,Andhra Pradesh,Annamayya,2092,0,2092,107073,0,0
+2026-12-27,Andhra Pradesh,Bapatla,1382,0,1382,72833,0,0
+2026-12-27,Andhra Pradesh,Chittoor,2382,0,2382,117926,0,0
+2026-12-27,Andhra Pradesh,East Godavari,972,0,972,73801,0,0
+2026-12-27,Andhra Pradesh,Eluru,1709,0,1709,97170,0,0
+2026-12-27,Andhra Pradesh,Guntur,1049,0,1049,64057,0,0
+2026-12-27,Andhra Pradesh,Kakinada,1246,0,1246,103243,0,0
+2026-12-27,Andhra Pradesh,Konaseema,1551,0,1551,62561,0,0
+2026-12-27,Andhra Pradesh,Krishna,1331,0,1331,71082,0,0
+2026-12-27,Andhra Pradesh,Kurnool,1417,0,1417,213527,0,0
+2026-12-27,Andhra Pradesh,Nandyal,1354,0,1354,101570,0,0
+2026-12-27,Andhra Pradesh,Ntr,883,0,883,70810,0,0
+2026-12-27,Andhra Pradesh,Palnadu,1503,0,1503,114584,0,0
+2026-12-27,Andhra Pradesh,Parvathipuram Manyam,1485,0,1485,52222,0,0
+2026-12-27,Andhra Pradesh,Prakasam,2293,0,2293,143515,0,0
+2026-12-27,Andhra Pradesh,Spsr Nellore,2490,0,2490,134602,0,0
+2026-12-27,Andhra Pradesh,Sri Sathya Sai,1982,0,1982,101070,0,0
+2026-12-27,Andhra Pradesh,Srikakulam,2534,0,2534,121443,0,0
+2026-12-27,Andhra Pradesh,Tirupati,2208,0,2208,113565,0,0
+2026-12-27,Andhra Pradesh,Visakhapatnam,580,0,580,56396,0,0
+2026-12-27,Andhra Pradesh,Vizianagaram,1718,0,1718,77866,0,0
+2026-12-27,Andhra Pradesh,West Godavari,1383,0,1383,76618,0,0
+2026-12-27,Andhra Pradesh,Y.S.R.,1924,0,1924,94889,0,0
+2026-12-27,Arunachal Pradesh,Anjaw,59,0,0,1536,0,0
+2026-12-27,Arunachal Pradesh,Bichom,12,0,0,520,0,0
+2026-12-27,Arunachal Pradesh,Capital Complex,75,0,0,14346,0,0
+2026-12-27,Arunachal Pradesh,Changlang,255,0,0,13473,0,0
+2026-12-27,Arunachal Pradesh,Dibang Valley,17,0,0,465,0,0
+2026-12-27,Arunachal Pradesh,East Kameng,119,0,0,6257,0,0
+2026-12-27,Arunachal Pradesh,East Siang,111,0,0,7093,0,0
+2026-12-27,Arunachal Pradesh,Kamle,57,0,0,2713,0,0
+2026-12-27,Arunachal Pradesh,Keyi Panyor,53,0,0,1665,0,0
+2026-12-27,Arunachal Pradesh,Kra Daadi,110,0,0,2130,0,0
+2026-12-27,Arunachal Pradesh,Kurung Kumey,72,0,0,2885,0,0
+2026-12-27,Arunachal Pradesh,Lepa Rada,39,0,0,2025,0,0
+2026-12-27,Arunachal Pradesh,Lohit,82,0,0,5097,0,0
+2026-12-27,Arunachal Pradesh,Longding,83,0,0,9212,0,0
+2026-12-27,Arunachal Pradesh,Lower Dibang Valley,65,0,0,4980,0,0
+2026-12-27,Arunachal Pradesh,Lower Siang,55,0,0,1604,0,0
+2026-12-27,Arunachal Pradesh,Lower Subansiri,25,0,0,1243,0,0
+2026-12-27,Arunachal Pradesh,Namsai,168,0,0,8942,0,0
+2026-12-27,Arunachal Pradesh,Pakke Kessang,32,0,0,1918,0,0
+2026-12-27,Arunachal Pradesh,Papum Pare,141,0,0,6053,0,0
+2026-12-27,Arunachal Pradesh,Shi Yomi,31,0,0,1340,0,0
+2026-12-27,Arunachal Pradesh,Siang,57,0,0,2523,0,0
+2026-12-27,Arunachal Pradesh,Tawang,77,0,0,3907,0,0
+2026-12-27,Arunachal Pradesh,Tirap,107,0,0,4387,0,0
+2026-12-27,Arunachal Pradesh,Upper Siang,65,0,0,2363,0,0
+2026-12-27,Arunachal Pradesh,Upper Subansiri,183,0,0,12622,0,0
+2026-12-27,Arunachal Pradesh,West Kameng,99,0,0,3575,0,0
+2026-12-27,Arunachal Pradesh,West Siang,86,0,0,4380,0,0
+2026-12-27,Assam,Bajali,607,0,607,52809,0,0
+2026-12-27,Assam,Baksa,997,0,997,49403,0,0
+2026-12-27,Assam,Barpeta,1433,0,1433,162067,0,0
+2026-12-27,Assam,Biswanath,1079,0,1079,92970,0,0
+2026-12-27,Assam,Bongaigaon,923,0,923,98211,0,0
+2026-12-27,Assam,Cachar,2153,0,2153,217427,0,0
+2026-12-27,Assam,Charaideo,736,0,736,54138,0,0
+2026-12-27,Assam,Chirang,943,0,943,65059,0,0
+2026-12-27,Assam,Darrang,1166,0,1166,112225,0,0
+2026-12-27,Assam,Dhemaji,1430,0,1430,86208,0,0
+2026-12-27,Assam,Dhubri,2004,0,2004,260071,0,0
+2026-12-27,Assam,Dibrugarh,1630,0,1630,119510,0,0
+2026-12-27,Assam,Dima Hasao,870,0,870,19245,0,0
+2026-12-27,Assam,Goalpara,1559,0,1559,151991,0,0
+2026-12-27,Assam,Golaghat,1460,0,1460,112908,0,0
+2026-12-27,Assam,Hailakandi,1234,0,1234,96102,0,0
+2026-12-27,Assam,Hojai,962,0,962,120747,0,0
+2026-12-27,Assam,Jorhat,1201,0,1201,79939,0,0
+2026-12-27,Assam,Kamrup-Metro,621,0,621,61216,0,0
+2026-12-27,Assam,Kamrup-Rural,2064,0,2064,159394,0,0
+2026-12-27,Assam,Karbi Anglong,1285,0,1285,81444,0,0
+2026-12-27,Assam,Karimganj,1792,0,1792,203828,0,0
+2026-12-27,Assam,Kokrajhar,1724,0,1724,118052,0,0
+2026-12-27,Assam,Lakhimpur,1913,0,1913,133601,0,0
+2026-12-27,Assam,Majuli,486,0,486,21732,0,0
+2026-12-27,Assam,Morigaon,1385,0,1385,144908,0,0
+2026-12-27,Assam,Nagaon,2167,0,2167,248215,0,0
+2026-12-27,Assam,Nalbari,1061,0,1061,80108,0,0
+2026-12-27,Assam,Sibsagar,1227,0,1227,67371,0,0
+2026-12-27,Assam,Sonitpur,1178,0,1178,128482,0,0
+2026-12-27,Assam,South Salmara Mancachar,400,0,400,49006,0,0
+2026-12-27,Assam,Tamulpur,674,0,674,43760,0,0
+2026-12-27,Assam,Tinsukia,1380,0,1380,132704,0,0
+2026-12-27,Assam,Udalguri,1337,0,1337,78744,0,0
+2026-12-27,Assam,West Karbi Anglong,704,0,704,46123,0,0
+2026-12-27,Bihar,Araria,1819,1,1819,520246,179,0
+2026-12-27,Bihar,Arwal,486,0,486,84641,0,0
+2026-12-27,Bihar,Aurangabad (Bihar),1876,0,1876,402042,0,0
+2026-12-27,Bihar,Banka,1883,0,1883,336959,0,0
+2026-12-27,Bihar,Begusarai,1426,0,1426,497975,0,0
+2026-12-27,Bihar,Bhagalpur,1660,0,1660,406219,0,0
+2026-12-27,Bihar,Bhojpur,1825,0,1825,341131,0,0
+2026-12-27,Bihar,Buxar,1124,0,1124,228495,0,0
+2026-12-27,Bihar,Darbhanga,2332,0,2332,639536,0,0
+2026-12-27,Bihar,Gaya,3012,0,3012,593167,0,0
+2026-12-27,Bihar,Gopalganj,1664,0,1664,322418,0,0
+2026-12-27,Bihar,Jamui,1642,1,1642,337849,146,0
+2026-12-27,Bihar,Jehanabad,868,0,868,143440,0,0
+2026-12-27,Bihar,Kaimur (Bhabua),1178,0,1178,274359,0,0
+2026-12-27,Bihar,Katihar,1846,0,1846,578955,0,0
+2026-12-27,Bihar,Khagaria,1004,0,1004,338813,0,0
+2026-12-27,Bihar,Kishanganj,1468,0,1468,335110,0,0
+2026-12-27,Bihar,Lakhisarai,653,0,653,178183,0,0
+2026-12-27,Bihar,Madhepura,1276,0,1276,398359,0,0
+2026-12-27,Bihar,Madhubani,2851,0,2851,805767,0,0
+2026-12-27,Bihar,Munger,952,0,952,170597,0,0
+2026-12-27,Bihar,Muzaffarpur,3018,0,3018,773753,0,0
+2026-12-27,Bihar,Nalanda,2099,0,2099,412471,0,0
+2026-12-27,Bihar,Nawada,1628,0,1628,355846,0,0
+2026-12-27,Bihar,Pashchim Champaran,2466,0,2466,578843,0,0
+2026-12-27,Bihar,Patna,3113,1,3113,621371,129,0
+2026-12-27,Bihar,Purba Champaran,3074,0,3074,881251,0,0
+2026-12-27,Bihar,Purnia,1827,0,1827,572892,0,0
+2026-12-27,Bihar,Rohtas,1905,0,1905,346794,0,0
+2026-12-27,Bihar,Saharsa,1242,0,1242,393740,0,0
+2026-12-27,Bihar,Samastipur,2409,0,2409,719578,0,0
+2026-12-27,Bihar,Saran,2324,0,2324,560385,0,0
+2026-12-27,Bihar,Sheikhpura,445,0,445,115018,0,0
+2026-12-27,Bihar,Sheohar,338,0,338,126117,0,0
+2026-12-27,Bihar,Sitamarhi,1869,0,1869,641967,0,0
+2026-12-27,Bihar,Siwan,1911,0,1911,363139,0,0
+2026-12-27,Bihar,Supaul,1600,1,1600,415881,237,0
+2026-12-27,Bihar,Vaishali,1848,0,1848,456786,0,0
+2026-12-27,Chandigarh,Chandigarh (U.T.),116,0,116,95429,0,0
+2026-12-27,Chhattisgarh,Balod,1244,0,1244,83008,0,0
+2026-12-27,Chhattisgarh,Balodabazar,1292,0,1292,137785,0,0
+2026-12-27,Chhattisgarh,Balrampur,1915,0,1915,107512,0,0
+2026-12-27,Chhattisgarh,Bastar,2033,0,2033,108418,0,0
+2026-12-27,Chhattisgarh,Bemetara,1142,0,1142,116479,0,0
+2026-12-27,Chhattisgarh,Bijapur,796,0,796,37023,0,0
+2026-12-27,Chhattisgarh,Bilaspur,1667,0,1667,200940,0,0
+2026-12-27,Chhattisgarh,Dantewada,790,0,790,28961,0,0
+2026-12-27,Chhattisgarh,Dhamtari,1334,0,1334,68010,0,0
+2026-12-27,Chhattisgarh,Durg,936,0,936,101409,0,0
+2026-12-27,Chhattisgarh,Gariyaband,1424,0,1424,77625,0,0
+2026-12-27,Chhattisgarh,Gaurella Pendra Marwahi,785,0,785,39228,0,0
+2026-12-27,Chhattisgarh,Janjgir,1190,0,1190,103879,0,0
+2026-12-27,Chhattisgarh,Jashpur,2237,0,2237,95333,0,0
+2026-12-27,Chhattisgarh,Kabirdham,1463,0,1463,122666,0,0
+2026-12-27,Chhattisgarh,Kanker,2205,0,2205,86679,0,0
+2026-12-27,Chhattisgarh,Khairgarh Chhuikhadan Gandai,638,0,638,45977,0,0
+2026-12-27,Chhattisgarh,Kondagaon,1613,0,1613,71881,0,0
+2026-12-27,Chhattisgarh,Korba,1938,0,1938,118665,0,0
+2026-12-27,Chhattisgarh,Koria,562,0,562,24370,0,0
+2026-12-27,Chhattisgarh,Mahasamund,1780,0,1780,129669,0,0
+2026-12-27,Chhattisgarh,Manendragarh Chirimiri Bharatpur,814,0,814,43265,0,0
+2026-12-27,Chhattisgarh,Mohla Manpur Ambagarh Chouki,818,0,818,37467,0,0
+2026-12-27,Chhattisgarh,Mungeli,920,0,920,97079,0,0
+2026-12-27,Chhattisgarh,Narayanpur,461,0,461,16495,0,0
+2026-12-27,Chhattisgarh,Raigarh,2093,0,2093,104972,0,0
+2026-12-27,Chhattisgarh,Raipur,1228,0,1228,169413,0,0
+2026-12-27,Chhattisgarh,Rajnandgaon,1180,0,1180,97205,0,0
+2026-12-27,Chhattisgarh,Sakti,1126,0,1126,65540,0,0
+2026-12-27,Chhattisgarh,Sarangarh Bilaigarh,1277,0,1277,58337,0,0
+2026-12-27,Chhattisgarh,Sukma,890,0,890,34549,0,0
+2026-12-27,Chhattisgarh,Surajpur,1934,0,1934,98240,0,0
+2026-12-27,Chhattisgarh,Surguja,1930,0,1930,91267,0,0
+2026-12-27,Dadra & Nagar Haveli and Daman & Diu,Dadra & Nagar Haveli,254,0,254,53118,0,0
+2026-12-27,Dadra & Nagar Haveli and Daman & Diu,Daman,30,0,30,17272,0,0
+2026-12-27,Dadra & Nagar Haveli and Daman & Diu,Diu,13,0,13,3704,0,0
+2026-12-27,Goa,North Goa,565,0,565,76699,0,0
+2026-12-27,Goa,South Goa,651,0,651,83295,0,0
+2026-12-27,Gujarat,Ahmadabad,1150,0,1150,339822,0,0
+2026-12-27,Gujarat,Amreli,768,0,768,125919,0,0
+2026-12-27,Gujarat,Anand,1054,0,1054,186560,0,0
+2026-12-27,Gujarat,Arvalli,1204,0,1204,118730,0,0
+2026-12-27,Gujarat,Banas Kantha,2357,0,2357,457031,0,0
+2026-12-27,Gujarat,Bharuch,919,0,919,108191,0,0
+2026-12-27,Gujarat,Bhavnagar,1002,0,1002,222776,0,0
+2026-12-27,Gujarat,Botad,243,0,243,70510,0,0
+2026-12-27,Gujarat,Chhotaudepur,1261,0,1261,105032,0,0
+2026-12-27,Gujarat,Dang,377,0,377,40899,0,0
+2026-12-27,Gujarat,Devbhumi Dwarka,587,0,587,71787,0,0
+2026-12-27,Gujarat,Dohad,1659,0,1659,341021,0,0
+2026-12-27,Gujarat,Gandhinagar,633,0,633,120043,0,0
+2026-12-27,Gujarat,Gir Somnath,547,0,547,105119,0,0
+2026-12-27,Gujarat,Jamnagar,714,0,714,100168,0,0
+2026-12-27,Gujarat,Junagadh,714,0,714,78847,0,0
+2026-12-27,Gujarat,Kachchh,1705,0,1705,238618,0,0
+2026-12-27,Gujarat,Kheda,1414,0,1414,217001,0,0
+2026-12-27,Gujarat,Mahesana,1033,0,1033,189062,0,0
+2026-12-27,Gujarat,Mahisagar,1198,0,1198,118434,0,0
+2026-12-27,Gujarat,Morbi,584,0,584,95710,0,0
+2026-12-27,Gujarat,Narmada,684,0,684,59003,0,0
+2026-12-27,Gujarat,Navsari,668,0,668,76883,0,0
+2026-12-27,Gujarat,Panch Mahals,1394,0,1394,205417,0,0
+2026-12-27,Gujarat,Patan,815,0,815,155030,0,0
+2026-12-27,Gujarat,Porbandar,299,0,299,38078,0,0
+2026-12-27,Gujarat,Rajkot,963,0,963,163390,0,0
+2026-12-27,Gujarat,Sabar Kantha,1193,0,1193,179826,0,0
+2026-12-27,Gujarat,Surat,1278,0,1278,288731,0,0
+2026-12-27,Gujarat,Surendranagar,862,0,862,168400,0,0
+2026-12-27,Gujarat,Tapi,803,0,803,69968,0,0
+2026-12-27,Gujarat,Vadodara,1209,0,1209,164078,0,0
+2026-12-27,Gujarat,Valsad,960,0,960,132658,0,0
+2026-12-27,Haryana,Ambala,766,0,766,48690,0,0
+2026-12-27,Haryana,Bhiwani,739,0,739,54655,0,0
+2026-12-27,Haryana,Charkhi Dadri,367,0,367,19606,0,0
+2026-12-27,Haryana,Faridabad,377,0,377,80844,0,0
+2026-12-27,Haryana,Fatehabad,609,0,609,69172,0,0
+2026-12-27,Haryana,Gurugram,573,0,573,98720,0,0
+2026-12-27,Haryana,Hisar,856,0,856,84320,0,0
+2026-12-27,Haryana,Jhajjar,519,0,519,36025,0,0
+2026-12-27,Haryana,Jind,719,0,719,67688,0,0
+2026-12-27,Haryana,Kaithal,588,0,588,64578,0,0
+2026-12-27,Haryana,Karnal,776,0,776,87834,0,0
+2026-12-27,Haryana,Kurukshetra,774,0,774,52286,0,0
+2026-12-27,Haryana,Mahendragarh,720,0,720,34689,0,0
+2026-12-27,Haryana,Mewat,891,0,891,205062,0,0
+2026-12-27,Haryana,Palwal,598,0,598,83474,0,0
+2026-12-27,Haryana,Panchkula,418,0,418,45156,0,0
+2026-12-27,Haryana,Panipat,416,0,416,75202,0,0
+2026-12-27,Haryana,Rewari,638,0,638,38049,0,0
+2026-12-27,Haryana,Rohtak,406,0,406,37050,0,0
+2026-12-27,Haryana,Sirsa,821,0,821,88795,0,0
+2026-12-27,Haryana,Sonipat,711,0,711,77705,0,0
+2026-12-27,Haryana,Yamunanagar,915,0,915,71357,0,0
+2026-12-27,Himachal Pradesh,Bilaspur,776,0,776,26185,0,0
+2026-12-27,Himachal Pradesh,Chamba,1614,0,1614,61162,0,0
+2026-12-27,Himachal Pradesh,Hamirpur,691,0,691,25091,0,0
+2026-12-27,Himachal Pradesh,Kangra,2266,0,2266,63836,0,0
+2026-12-27,Himachal Pradesh,Kinnaur,210,0,210,4238,0,0
+2026-12-27,Himachal Pradesh,Kullu,991,0,991,34192,0,0
+2026-12-27,Himachal Pradesh,Lahul & Spiti,208,0,208,1750,0,0
+2026-12-27,Himachal Pradesh,Mandi,2251,0,2251,67973,0,0
+2026-12-27,Himachal Pradesh,Shimla,1950,0,1950,51179,0,0
+2026-12-27,Himachal Pradesh,Sirmaur,1441,0,1441,55297,0,0
+2026-12-27,Himachal Pradesh,Solan,1060,0,1060,53588,0,0
+2026-12-27,Himachal Pradesh,Una,738,0,738,37720,0,0
+2026-12-27,Jammu & Kashmir,Anantnag,1043,0,1043,73973,0,0
+2026-12-27,Jammu & Kashmir,Badgam,796,0,796,50551,0,0
+2026-12-27,Jammu & Kashmir,Bandipora,465,0,465,37154,0,0
+2026-12-27,Jammu & Kashmir,Baramula,1247,0,1247,82168,0,0
+2026-12-27,Jammu & Kashmir,Doda,1003,0,1003,50205,0,0
+2026-12-27,Jammu & Kashmir,Ganderbal,423,0,423,24453,0,0
+2026-12-27,Jammu & Kashmir,Jammu,1107,0,1107,53811,0,0
+2026-12-27,Jammu & Kashmir,Kathua,1153,0,1153,51326,0,0
+2026-12-27,Jammu & Kashmir,Kishtwar,699,0,699,29867,0,0
+2026-12-27,Jammu & Kashmir,Kulgam,474,0,474,31238,0,0
+2026-12-27,Jammu & Kashmir,Kupwara,1296,0,1296,95113,0,0
+2026-12-27,Jammu & Kashmir,Pulwama,624,0,624,33728,0,0
+2026-12-27,Jammu & Kashmir,Punch,1355,0,1355,73839,0,0
+2026-12-27,Jammu & Kashmir,Rajauri,1561,0,1561,77205,0,0
+2026-12-27,Jammu & Kashmir,Ramban,835,0,835,49447,0,0
+2026-12-27,Jammu & Kashmir,Reasi,1032,0,1032,52152,0,0
+2026-12-27,Jammu & Kashmir,Samba,356,0,356,13611,0,0
+2026-12-27,Jammu & Kashmir,Shopian,343,0,343,20039,0,0
+2026-12-27,Jammu & Kashmir,Srinagar,340,0,340,20934,0,0
+2026-12-27,Jammu & Kashmir,Udhampur,1373,0,1373,61998,0,0
+2026-12-27,Jharkhand,Bokaro,1515,0,1515,140278,0,0
+2026-12-27,Jharkhand,Chatra,1514,0,1514,171557,0,0
+2026-12-27,Jharkhand,Deoghar,1942,0,1942,227675,0,0
+2026-12-27,Jharkhand,Dhanbad,1693,0,1693,173791,0,0
+2026-12-27,Jharkhand,Dumka,2280,0,2280,189619,0,0
+2026-12-27,Jharkhand,Garhwa,1396,0,1396,207174,0,0
+2026-12-27,Jharkhand,Giridih,3122,0,3122,347526,0,0
+2026-12-27,Jharkhand,Godda,1541,0,1541,211216,0,0
+2026-12-27,Jharkhand,Gumla,1495,0,1495,131766,0,0
+2026-12-27,Jharkhand,Hazaribag,1463,0,1463,150331,0,0
+2026-12-27,Jharkhand,Jamtara,1016,0,1016,112931,0,0
+2026-12-27,Jharkhand,Khunti,860,0,860,63524,0,0
+2026-12-27,Jharkhand,Kodarma,658,0,658,75729,0,0
+2026-12-27,Jharkhand,Latehar,1040,0,1040,121402,0,0
+2026-12-27,Jharkhand,Lohardaga,492,0,492,57042,0,0
+2026-12-27,Jharkhand,Pakaur,990,0,990,157433,0,0
+2026-12-27,Jharkhand,Palamu,2495,0,2495,310056,0,0
+2026-12-27,Jharkhand,Pashchimi Singhbhum,2041,0,2041,228551,0,0
+2026-12-27,Jharkhand,Purbi Singhbhum,1619,0,1619,145827,0,0
+2026-12-27,Jharkhand,Ramgarh,585,0,585,63179,0,0
+2026-12-27,Jharkhand,Ranchi,2128,0,2128,200501,0,0
+2026-12-27,Jharkhand,Sahibganj,1277,0,1277,217208,0,0
+2026-12-27,Jharkhand,Saraikela-Kharsawan,1383,0,1383,106034,0,0
+2026-12-27,Jharkhand,Simdega,961,0,961,76984,0,0
+2026-12-27,Karnataka,Bagalkot,1649,0,1649,274156,0,0
+2026-12-27,Karnataka,Ballari,712,0,712,131647,0,0
+2026-12-27,Karnataka,Belagavi,1726,0,1726,209173,0,0
+2026-12-27,Karnataka,Bengaluru North,765,0,765,135001,0,0
+2026-12-27,Karnataka,Bengaluru Rural,1187,0,1187,57123,0,0
+2026-12-27,Karnataka,Bengaluru South,1193,0,1193,169877,0,0
+2026-12-27,Karnataka,Bidar,1687,0,1687,164241,0,0
+2026-12-27,Karnataka,Chamarajanagara,902,0,902,59843,0,0
+2026-12-27,Karnataka,Chikkaballapura,1540,0,1540,64935,0,0
+2026-12-27,Karnataka,Chikkamagaluru,1517,0,1517,60689,0,0
+2026-12-27,Karnataka,Chikkodi,2218,0,2218,292324,0,0
+2026-12-27,Karnataka,Chitradurga,1929,0,1929,129470,0,0
+2026-12-27,Karnataka,Dakshina Kannada,1365,0,1365,114945,0,0
+2026-12-27,Karnataka,Davanagere,1503,0,1503,111811,0,0
+2026-12-27,Karnataka,Dharwad,1042,0,1042,149081,0,0
+2026-12-27,Karnataka,Gadag,825,0,825,104863,0,0
+2026-12-27,Karnataka,Hassan,2524,0,2524,93685,0,0
+2026-12-27,Karnataka,Haveri,1507,0,1507,165759,0,0
+2026-12-27,Karnataka,Kalaburgi,1930,0,1930,231372,0,0
+2026-12-27,Karnataka,Kodagu,467,0,467,22246,0,0
+2026-12-27,Karnataka,Kolar,1974,0,1974,82694,0,0
+2026-12-27,Karnataka,Koppal,1122,0,1122,183679,0,0
+2026-12-27,Karnataka,Madhugiri,1408,0,1408,61780,0,0
+2026-12-27,Karnataka,Mandya,1906,0,1906,83496,0,0
+2026-12-27,Karnataka,Mysuru,2301,0,2301,163243,0,0
+2026-12-27,Karnataka,Raichur,1685,0,1685,273642,0,0
+2026-12-27,Karnataka,Ramanagara,1353,0,1353,62241,0,0
+2026-12-27,Karnataka,Shivamogga,2185,0,2185,119452,0,0
+2026-12-27,Karnataka,Tumakuru,2344,0,2344,100658,0,0
+2026-12-27,Karnataka,Udupi,904,0,904,63010,0,0
+2026-12-27,Karnataka,Uttara Kannada,1070,0,1070,49329,0,0
+2026-12-27,Karnataka,Uttara Kannada Sirsi,1209,0,1209,69761,0,0
+2026-12-27,Karnataka,Vijayanagar,1212,0,1212,158277,0,0
+2026-12-27,Karnataka,Vijayapura,2245,0,2245,302408,0,0
+2026-12-27,Karnataka,Yadagiri,1082,0,1082,193108,0,0
+2026-12-27,Kerala,Alappuzha,728,0,728,122049,0,0
+2026-12-27,Kerala,Ernakulam,916,0,916,175675,0,0
+2026-12-27,Kerala,Idukki,459,0,459,70884,0,0
+2026-12-27,Kerala,Kannur,1253,0,1253,228683,0,0
+2026-12-27,Kerala,Kasaragod,524,0,524,133849,0,0
+2026-12-27,Kerala,Kollam,873,0,873,168149,0,0
+2026-12-27,Kerala,Kottayam,880,0,880,106988,0,0
+2026-12-27,Kerala,Kozhikode,1190,0,1190,282868,0,0
+2026-12-27,Kerala,Malappuram,1369,0,1369,588745,0,0
+2026-12-27,Kerala,Palakkad,914,0,914,253996,0,0
+2026-12-27,Kerala,Pathanamthitta,679,0,679,53440,0,0
+2026-12-27,Kerala,Thiruvananthapuram,909,0,909,202979,0,0
+2026-12-27,Kerala,Thrissur,938,0,938,222086,0,0
+2026-12-27,Kerala,Wayanad,286,0,286,83689,0,0
+2026-12-27,Ladakh,Kargil,492,0,0,11751,0,0
+2026-12-27,Ladakh,Leh (Ladakh),284,0,0,5910,0,0
+2026-12-27,Lakshadweep,Lakshadweep,27,0,27,9124,0,0
+2026-12-27,Madhya Pradesh,Aagar,756,0,756,40416,0,0
+2026-12-27,Madhya Pradesh,Alirajpur,1986,0,1986,112977,0,0
+2026-12-27,Madhya Pradesh,Anuppur,1200,0,1200,70809,0,0
+2026-12-27,Madhya Pradesh,Ashoknagar,1196,0,1196,78359,0,0
+2026-12-27,Madhya Pradesh,Balaghat,2157,0,2157,134476,0,0
+2026-12-27,Madhya Pradesh,Barwani,2530,0,2530,156157,0,0
+2026-12-27,Madhya Pradesh,Betul,2185,0,2185,128509,0,0
+2026-12-27,Madhya Pradesh,Bhind,1778,0,1778,124647,0,0
+2026-12-27,Madhya Pradesh,Bhopal,1068,0,1068,85281,0,0
+2026-12-27,Madhya Pradesh,Burhanpur,585,0,585,70983,0,0
+2026-12-27,Madhya Pradesh,Chhatarpur,2237,0,2237,221760,0,0
+2026-12-27,Madhya Pradesh,Chhindwara,2443,0,2443,138199,0,0
+2026-12-27,Madhya Pradesh,Damoh,1609,0,1609,128502,0,0
+2026-12-27,Madhya Pradesh,Datia,982,0,982,67920,0,0
+2026-12-27,Madhya Pradesh,Dewas,1679,0,1679,87333,0,0
+2026-12-27,Madhya Pradesh,Dhar,3218,0,3218,196604,0,0
+2026-12-27,Madhya Pradesh,Dindori,1455,0,1455,84848,0,0
+2026-12-27,Madhya Pradesh,Guna,1790,0,1790,113342,0,0
+2026-12-27,Madhya Pradesh,Gwalior,1455,0,1455,98841,0,0
+2026-12-27,Madhya Pradesh,Harda,662,0,662,42001,0,0
+2026-12-27,Madhya Pradesh,Indore,1114,0,1114,92825,0,0
+2026-12-27,Madhya Pradesh,Jabalpur,1786,0,1786,125280,0,0
+2026-12-27,Madhya Pradesh,Jhabua,2091,0,2091,193561,0,0
+2026-12-27,Madhya Pradesh,Katni,1436,0,1436,120683,0,0
+2026-12-27,Madhya Pradesh,Khandwa,1302,0,1302,135350,0,0
+2026-12-27,Madhya Pradesh,Khargone,2685,0,2685,157162,0,0
+2026-12-27,Madhya Pradesh,Maihar,980,0,980,72403,0,0
+2026-12-27,Madhya Pradesh,Mandla,2065,0,2065,98575,0,0
+2026-12-27,Madhya Pradesh,Mandsaur,1479,0,1479,74177,0,0
+2026-12-27,Madhya Pradesh,Mauganj,852,0,852,55179,0,0
+2026-12-27,Madhya Pradesh,Morena,2180,0,2180,204224,0,0
+2026-12-27,Madhya Pradesh,Narmadapuram,1263,0,1263,67454,0,0
+2026-12-27,Madhya Pradesh,Narsimhapur,1378,0,1378,74950,0,0
+2026-12-27,Madhya Pradesh,Neemuch,914,0,914,53850,0,0
+2026-12-27,Madhya Pradesh,Niwari,540,0,540,46840,0,0
+2026-12-27,Madhya Pradesh,Pandhurna,415,0,415,19167,0,0
+2026-12-27,Madhya Pradesh,Panna,1725,0,1725,107068,0,0
+2026-12-27,Madhya Pradesh,Raisen,1947,0,1947,102141,0,0
+2026-12-27,Madhya Pradesh,Rajgarh,2022,0,2022,116757,0,0
+2026-12-27,Madhya Pradesh,Ratlam,1793,0,1793,129090,0,0
+2026-12-27,Madhya Pradesh,Rewa,2093,0,2093,114199,0,0
+2026-12-27,Madhya Pradesh,Sagar,2445,0,2445,196994,0,0
+2026-12-27,Madhya Pradesh,Satna,1776,0,1776,105858,0,0
+2026-12-27,Madhya Pradesh,Sehore,1492,0,1492,92558,0,0
+2026-12-27,Madhya Pradesh,Seoni,2278,0,2278,106495,0,0
+2026-12-27,Madhya Pradesh,Shahdol,1707,0,1707,102228,0,0
+2026-12-27,Madhya Pradesh,Shajapur,909,0,909,50778,0,0
+2026-12-27,Madhya Pradesh,Sheopur,938,0,938,86140,0,0
+2026-12-27,Madhya Pradesh,Shivpuri,2572,0,2572,195916,0,0
+2026-12-27,Madhya Pradesh,Sidhi,1710,0,1710,120142,0,0
+2026-12-27,Madhya Pradesh,Singrauli,1536,0,1536,146254,0,0
+2026-12-27,Madhya Pradesh,Tikamgarh,1285,0,1285,117933,0,0
+2026-12-27,Madhya Pradesh,Ujjain,1671,0,1671,104956,0,0
+2026-12-27,Madhya Pradesh,Umaria,839,0,839,61113,0,0
+2026-12-27,Madhya Pradesh,Vidisha,2003,0,2003,118370,0,0
+2026-12-27,Maharashtra,Ahmadnagar,4536,0,0,454958,0,0
+2026-12-27,Maharashtra,Akola,1377,0,0,149470,0,0
+2026-12-27,Maharashtra,Amravati,2378,0,0,237146,0,0
+2026-12-27,Maharashtra,Aurangabad,3047,0,0,501806,0,0
+2026-12-27,Maharashtra,Bhandara,1120,0,0,102542,0,0
+2026-12-27,Maharashtra,Bid,3130,0,0,310195,0,0
+2026-12-27,Maharashtra,Buldana,2002,0,0,262718,0,0
+2026-12-27,Maharashtra,Chandrapur,2003,0,0,158748,0,0
+2026-12-27,Maharashtra,Dhule,1664,0,0,254085,0,0
+2026-12-27,Maharashtra,Gadchiroli,1733,0,0,90366,0,0
+2026-12-27,Maharashtra,Gondiya,1340,0,0,108835,0,0
+2026-12-27,Maharashtra,Hingoli,1029,0,0,143588,0,0
+2026-12-27,Maharashtra,Jalgaon,2780,0,0,451854,0,0
+2026-12-27,Maharashtra,Jalna,1881,0,0,234283,0,0
+2026-12-27,Maharashtra,Kolhapur,3017,0,0,351363,0,0
+2026-12-27,Maharashtra,Latur,2177,0,0,279247,0,0
+2026-12-27,Maharashtra,Mumbai,559,0,0,192869,0,0
+2026-12-27,Maharashtra,Mumbai - Suburban,1289,0,0,342170,0,0
+2026-12-27,Maharashtra,Nagpur,2584,0,0,264842,0,0
+2026-12-27,Maharashtra,Nanded,2931,0,0,372188,0,0
+2026-12-27,Maharashtra,Nandurbar,1764,0,0,182323,0,0
+2026-12-27,Maharashtra,Nashik,4440,0,0,667397,0,0
+2026-12-27,Maharashtra,Osmanabad,1539,0,0,169309,0,0
+2026-12-27,Maharashtra,Palghar,2342,0,0,230437,0,0
+2026-12-27,Maharashtra,Parbhani,1576,0,0,229866,0,0
+2026-12-27,Maharashtra,Pune,5052,0,0,680871,0,0
+2026-12-27,Maharashtra,Raigarh,2989,0,0,179919,0,0
+2026-12-27,Maharashtra,Ratnagiri,2770,0,0,107470,0,0
+2026-12-27,Maharashtra,Sangli,2375,0,0,283413,0,0
+2026-12-27,Maharashtra,Satara,3413,0,0,250932,0,0
+2026-12-27,Maharashtra,Sindhudurg,1577,0,0,55290,0,0
+2026-12-27,Maharashtra,Solapur,4076,0,0,478134,0,0
+2026-12-27,Maharashtra,Thane,2053,0,0,363646,0,0
+2026-12-27,Maharashtra,Wardha,1209,0,0,86196,0,0
+2026-12-27,Maharashtra,Washim,1105,0,0,125885,0,0
+2026-12-27,Maharashtra,Yavatmal,2748,0,0,259785,0,0
+2026-12-27,Manipur,Bishnupur,198,0,198,12354,0,0
+2026-12-27,Manipur,Chandel,195,0,195,8285,0,0
+2026-12-27,Manipur,Churachandpur,361,0,361,23055,0,0
+2026-12-27,Manipur,Imphal East,283,0,283,13607,0,0
+2026-12-27,Manipur,Imphal West,299,0,299,14543,0,0
+2026-12-27,Manipur,Jiribam,82,0,82,5756,0,0
+2026-12-27,Manipur,Kakching,99,0,99,5073,0,0
+2026-12-27,Manipur,Kamjong,155,0,155,5208,0,0
+2026-12-27,Manipur,Kangpokpi,385,0,385,20275,0,0
+2026-12-27,Manipur,Noney,135,0,135,7875,0,0
+2026-12-27,Manipur,Pherzawl,108,0,108,3560,0,0
+2026-12-27,Manipur,Senapati,287,0,287,12311,0,0
+2026-12-27,Manipur,Tamenglong,231,0,231,8300,0,0
+2026-12-27,Manipur,Tengnoupal,115,0,115,5354,0,0
+2026-12-27,Manipur,Thoubal,217,0,217,12055,0,0
+2026-12-27,Manipur,Ukhrul,164,0,164,20754,0,0
+2026-12-27,Meghalaya,East Garo Hills,617,0,617,36428,0,0
+2026-12-27,Meghalaya,East Jaintia Hills,560,0,560,40074,0,0
+2026-12-27,Meghalaya,East Khasi Hills,1916,0,1916,144749,0,0
+2026-12-27,Meghalaya,Eastern West Khasi Hills,596,0,596,42289,0,0
+2026-12-27,Meghalaya,North Garo Hills,779,0,779,49277,0,0
+2026-12-27,Meghalaya,Ri Bhoi,913,0,913,75185,0,0
+2026-12-27,Meghalaya,South Garo Hills,934,0,934,32181,0,0
+2026-12-27,Meghalaya,South West Garo Hills,640,0,640,24098,0,0
+2026-12-27,Meghalaya,South West Khasi Hills,712,0,712,34881,0,0
+2026-12-27,Meghalaya,West Garo Hills,1701,0,1701,85700,0,0
+2026-12-27,Meghalaya,West Jaintia Hills,923,0,923,72904,0,0
+2026-12-27,Meghalaya,West Khasi Hills,787,0,787,55547,0,0
+2026-12-27,Mizoram,Aizawl,424,0,424,25562,0,0
+2026-12-27,Mizoram,Champhai,146,0,146,11013,0,0
+2026-12-27,Mizoram,Hnathial,98,0,98,3862,0,0
+2026-12-27,Mizoram,Khawzawl,77,0,77,3369,0,0
+2026-12-27,Mizoram,Kolasib,172,0,172,11296,0,0
+2026-12-27,Mizoram,Lawngtlai,410,0,410,23523,0,0
+2026-12-27,Mizoram,Lunglei,433,0,433,20055,0,0
+2026-12-27,Mizoram,Mamit,272,0,272,14071,0,0
+2026-12-27,Mizoram,Saitual,109,0,109,4389,0,0
+2026-12-27,Mizoram,Serchhip,142,0,142,7203,0,0
+2026-12-27,Mizoram,Siaha,198,0,198,12343,0,0
+2026-12-27,Nagaland,Chumoukedima,20,0,0,2317,0,0
+2026-12-27,Nagaland,Dimapur,186,0,0,27812,0,0
+2026-12-27,Nagaland,Kiphere,104,0,0,4121,0,0
+2026-12-27,Nagaland,Kohima,117,0,0,8586,0,0
+2026-12-27,Nagaland,Longleng,83,0,0,2818,0,0
+2026-12-27,Nagaland,Mokokchung,195,0,0,7687,0,0
+2026-12-27,Nagaland,Mon,220,0,0,27721,0,0
+2026-12-27,Nagaland,Niuland,82,0,0,4632,0,0
+2026-12-27,Nagaland,Noklak,46,0,0,3575,0,0
+2026-12-27,Nagaland,Peren,125,0,0,7921,0,0
+2026-12-27,Nagaland,Phek,159,0,0,6651,0,0
+2026-12-27,Nagaland,Shamator,54,0,0,2933,0,0
+2026-12-27,Nagaland,Tseminyu,45,0,0,1293,0,0
+2026-12-27,Nagaland,Tuensang,93,0,0,7394,0,0
+2026-12-27,Nagaland,Wokha,138,0,0,2803,0,0
+2026-12-27,Nagaland,Zunheboto,218,0,0,6124,0,0
+2026-12-27,Odisha,Anugul,1414,0,1414,109394,0,0
+2026-12-27,Odisha,Balasore,2554,0,2554,236685,0,0
+2026-12-27,Odisha,Bargarh,1486,0,1486,130399,0,0
+2026-12-27,Odisha,Bhadrak,1628,0,1628,152667,0,0
+2026-12-27,Odisha,Bolangir,2033,0,2033,179479,0,0
+2026-12-27,Odisha,Boudh,646,0,646,47043,0,0
+2026-12-27,Odisha,Cuttack,2030,0,2030,172231,0,0
+2026-12-27,Odisha,Deogarh,494,0,494,32695,0,0
+2026-12-27,Odisha,Dhenkanal,1324,0,1324,113978,0,0
+2026-12-27,Odisha,Gajapati,895,0,895,68460,0,0
+2026-12-27,Odisha,Ganjam,3038,0,3038,304997,0,0
+2026-12-27,Odisha,Jagatsinghpur,1086,0,1086,69847,0,0
+2026-12-27,Odisha,Jajapur,2001,0,2001,180848,0,0
+2026-12-27,Odisha,Jharsuguda,584,0,584,37687,0,0
+2026-12-27,Odisha,Kalahandi,2156,0,2156,186894,0,0
+2026-12-27,Odisha,Kandhamal,1664,0,1664,110012,0,0
+2026-12-27,Odisha,Kendrapara,1693,0,1693,132342,0,0
+2026-12-27,Odisha,Keonjhar,2622,0,2622,214644,0,0
+2026-12-27,Odisha,Khordha,1260,0,1260,145751,0,0
+2026-12-27,Odisha,Koraput,2279,0,2279,196138,0,0
+2026-12-27,Odisha,Malkangiri,1285,0,1285,104937,0,0
+2026-12-27,Odisha,Mayurbhanj,3996,0,3996,299165,0,0
+2026-12-27,Odisha,Nabarangapur,1803,0,1803,205587,0,0
+2026-12-27,Odisha,Nayagarh,1053,0,1053,81867,0,0
+2026-12-27,Odisha,Nuapada,908,0,908,95283,0,0
+2026-12-27,Odisha,Puri,2041,0,2041,130369,0,0
+2026-12-27,Odisha,Rayagada,1787,0,1787,128294,0,0
+2026-12-27,Odisha,Sambalpur,1192,0,1192,83990,0,0
+2026-12-27,Odisha,Sonepur,804,0,804,58250,0,0
+2026-12-27,Odisha,Sundergarh,2303,0,2303,174695,0,0
+2026-12-27,Puducherry,Karaikal,104,0,104,13270,0,0
+2026-12-27,Puducherry,Mahe,15,0,15,2277,0,0
+2026-12-27,Puducherry,Pondicherry,284,0,284,35552,0,0
+2026-12-27,Puducherry,Yanam,24,0,24,2362,0,0
+2026-12-27,Punjab,Amritsar,1295,0,1295,132485,0,0
+2026-12-27,Punjab,Barnala,301,0,301,30913,0,0
+2026-12-27,Punjab,Bathinda,689,0,689,82644,0,0
+2026-12-27,Punjab,Faridkot,408,0,408,41407,0,0
+2026-12-27,Punjab,Fatehgarh Sahib,661,0,661,34645,0,0
+2026-12-27,Punjab,Fazilka,712,0,712,85139,0,0
+2026-12-27,Punjab,Firozpur,850,0,850,65532,0,0
+2026-12-27,Punjab,Gurdaspur,1566,0,1566,75759,0,0
+2026-12-27,Punjab,Hoshiarpur,1745,0,1745,94592,0,0
+2026-12-27,Punjab,Jalandhar,1432,0,1432,119360,0,0
+2026-12-27,Punjab,Kapurthala,800,0,800,48234,0,0
+2026-12-27,Punjab,Ludhiana,1581,0,1581,221014,0,0
+2026-12-27,Punjab,Malerkotla,293,0,293,23295,0,0
+2026-12-27,Punjab,Mansa,496,0,496,50048,0,0
+2026-12-27,Punjab,Moga,606,0,606,59999,0,0
+2026-12-27,Punjab,Pathankot,543,0,543,26349,0,0
+2026-12-27,Punjab,Patiala,1339,0,1339,107150,0,0
+2026-12-27,Punjab,Rupnagar,827,0,827,41394,0,0
+2026-12-27,Punjab,S.A.S Nagar,659,0,659,86671,0,0
+2026-12-27,Punjab,Sangrur,753,0,753,60099,0,0
+2026-12-27,Punjab,Shahid Bhagat Singh Nagar,646,0,646,37057,0,0
+2026-12-27,Punjab,Sri Muktsar Sahib,556,0,556,59685,0,0
+2026-12-27,Punjab,Taran Taran,784,0,784,78040,0,0
+2026-12-27,Rajasthan,Ajmer,875,0,875,104184,0,0
+2026-12-27,Rajasthan,Alwar,1615,0,1615,154968,0,0
+2026-12-27,Rajasthan,Anoopgarh,838,0,838,55989,0,0
+2026-12-27,Rajasthan,Balotra,1976,0,1976,168469,0,0
+2026-12-27,Rajasthan,Banswara,2641,0,2641,276985,0,0
+2026-12-27,Rajasthan,Baran,1307,0,1307,111669,0,0
+2026-12-27,Rajasthan,Barmer,3023,0,3023,265507,0,0
+2026-12-27,Rajasthan,Beawar,1263,0,1263,135435,0,0
+2026-12-27,Rajasthan,Bharatpur,959,0,959,100243,0,0
+2026-12-27,Rajasthan,Bhilwara,1876,0,1876,172126,0,0
+2026-12-27,Rajasthan,Bikaner,2192,0,2192,202323,0,0
+2026-12-27,Rajasthan,Bundi,1292,0,1292,116686,0,0
+2026-12-27,Rajasthan,Chittaurgarh,1828,0,1828,145218,0,0
+2026-12-27,Rajasthan,Churu,1447,0,1447,155238,0,0
+2026-12-27,Rajasthan,Dausa,1554,0,1554,122675,0,0
+2026-12-27,Rajasthan,Deeg,848,0,848,112074,0,0
+2026-12-27,Rajasthan,Dhaulpur,1180,0,1180,141941,0,0
+2026-12-27,Rajasthan,Didwana Kuchaman,1483,0,1483,122030,0,0
+2026-12-27,Rajasthan,Dudu,331,0,331,21556,0,0
+2026-12-27,Rajasthan,Dungarpur,2240,0,2240,195185,0,0
+2026-12-27,Rajasthan,Ganganagar,1117,0,1117,85684,0,0
+2026-12-27,Rajasthan,Gangapurcity,816,0,816,67996,0,0
+2026-12-27,Rajasthan,Hanumangarh,1155,0,1155,123003,0,0
+2026-12-27,Rajasthan,Jaipur,492,0,492,70183,0,0
+2026-12-27,Rajasthan,Jaipur Gramin,2443,0,2443,175394,0,0
+2026-12-27,Rajasthan,Jaisalmer,1322,0,1322,94061,0,0
+2026-12-27,Rajasthan,Jalor,845,0,845,102292,0,0
+2026-12-27,Rajasthan,Jhalawar,1689,0,1689,140319,0,0
+2026-12-27,Rajasthan,Jhunjhunun,1251,0,1251,75924,0,0
+2026-12-27,Rajasthan,Jodhpur,234,0,234,34296,0,0
+2026-12-27,Rajasthan,Jodhpur Gramin,2253,0,2253,177575,0,0
+2026-12-27,Rajasthan,Karauli,1069,0,1069,98078,0,0
+2026-12-27,Rajasthan,Kekri,626,0,626,64701,0,0
+2026-12-27,Rajasthan,Khairthal-Tijara,811,0,811,93128,0,0
+2026-12-27,Rajasthan,Kota,1156,0,1156,110919,0,0
+2026-12-27,Rajasthan,Kotputli-Behror,966,0,966,70369,0,0
+2026-12-27,Rajasthan,Nagaur,1707,0,1707,139337,0,0
+2026-12-27,Rajasthan,Neem Ka Thana,837,0,837,63933,0,0
+2026-12-27,Rajasthan,Pali,1312,0,1312,135023,0,0
+2026-12-27,Rajasthan,Phalodi,1242,0,1242,108260,0,0
+2026-12-27,Rajasthan,Pratapgarh (Raj.),1364,0,1364,121864,0,0
+2026-12-27,Rajasthan,Rajsamand,1656,0,1656,134968,0,0
+2026-12-27,Rajasthan,Salumbar,924,0,924,90322,0,0
+2026-12-27,Rajasthan,Sanchor,1048,0,1048,116265,0,0
+2026-12-27,Rajasthan,Sawai Madhopur,678,0,678,69010,0,0
+2026-12-27,Rajasthan,Shahpura,922,0,922,81403,0,0
+2026-12-27,Rajasthan,Sikar,1548,0,1548,105913,0,0
+2026-12-27,Rajasthan,Sirohi,927,0,927,117310,0,0
+2026-12-27,Rajasthan,Tonk,1480,0,1480,103624,0,0
+2026-12-27,Rajasthan,Udaipur,2970,0,2970,291199,0,0
+2026-12-27,Sikkim,Gangtok,138,0,0,10623,0,0
+2026-12-27,Sikkim,Gyalshing,136,0,0,6678,0,0
+2026-12-27,Sikkim,Mangan,91,0,0,2727,0,0
+2026-12-27,Sikkim,Namchi,246,0,0,11159,0,0
+2026-12-27,Sikkim,Pakyong,121,0,0,6546,0,0
+2026-12-27,Sikkim,Soreng,105,0,0,4819,0,0
+2026-12-27,Tamil Nadu,Ariyalur,670,0,670,64515,0,0
+2026-12-27,Tamil Nadu,Chengalpattu,999,0,999,109966,0,0
+2026-12-27,Tamil Nadu,Chennai,651,0,651,96196,0,0
+2026-12-27,Tamil Nadu,Coimbatore,1365,0,1365,147965,0,0
+2026-12-27,Tamil Nadu,Cuddalore,1698,1,1698,165487,14,6
+2026-12-27,Tamil Nadu,Dharmapuri,1361,0,1361,107464,0,0
+2026-12-27,Tamil Nadu,Dindigul,1622,0,1622,162085,0,0
+2026-12-27,Tamil Nadu,Erode,1381,0,1381,107381,0,0
+2026-12-27,Tamil Nadu,Kallakurichi,929,0,929,112481,0,0
+2026-12-27,Tamil Nadu,Kancheepuram,665,0,665,60839,0,0
+2026-12-27,Tamil Nadu,Kanniyakumari,795,0,795,66449,0,0
+2026-12-27,Tamil Nadu,Karur,876,0,876,62060,0,0
+2026-12-27,Tamil Nadu,Krishanagiri,1729,0,1729,166391,0,0
+2026-12-27,Tamil Nadu,Madurai,1536,0,1536,160409,0,0
+2026-12-27,Tamil Nadu,Mayiladuthurai,664,0,664,55468,0,0
+2026-12-27,Tamil Nadu,Nagapattinam,586,0,586,55274,0,0
+2026-12-27,Tamil Nadu,Namakkal,1076,0,1076,77489,0,0
+2026-12-27,Tamil Nadu,Perambalur,417,0,417,42293,0,0
+2026-12-27,Tamil Nadu,Pudukkottai,1672,0,1672,155202,0,0
+2026-12-27,Tamil Nadu,Ramanathapuram,1298,0,1298,84877,0,0
+2026-12-27,Tamil Nadu,Ranipet,835,0,835,89932,0,0
+2026-12-27,Tamil Nadu,Salem,1818,0,1818,203548,0,0
+2026-12-27,Tamil Nadu,Sivaganga,1327,0,1327,91182,0,0
+2026-12-27,Tamil Nadu,Tenkasi,1021,0,1021,101286,0,0
+2026-12-27,Tamil Nadu,Thanjavur,1665,0,1665,158808,0,0
+2026-12-27,Tamil Nadu,The Nilgiris,487,0,487,30068,0,0
+2026-12-27,Tamil Nadu,Theni,757,0,757,78827,0,0
+2026-12-27,Tamil Nadu,Thiruvallur,1595,1,1595,139883,89,70
+2026-12-27,Tamil Nadu,Thiruvarur,1068,0,1068,88040,0,0
+2026-12-27,Tamil Nadu,Tiruchirappalli,1625,0,1625,151737,0,0
+2026-12-27,Tamil Nadu,Tirunelveli,1181,0,1181,83566,0,0
+2026-12-27,Tamil Nadu,Tirupathur,789,0,789,97394,0,0
+2026-12-27,Tamil Nadu,Tiruppur,1397,0,1397,147442,0,0
+2026-12-27,Tamil Nadu,Tiruvannamalai,2133,0,2133,195871,0,0
+2026-12-27,Tamil Nadu,Tuticorin,1550,0,1550,90630,0,0
+2026-12-27,Tamil Nadu,Vellore,920,0,920,88714,0,0
+2026-12-27,Tamil Nadu,Viluppuram,1507,0,1507,137569,0,0
+2026-12-27,Tamil Nadu,Virudhunagar,1473,0,1473,125163,0,0
+2026-12-27,Telangana,Adilabad,1124,0,0,64412,0,0
+2026-12-27,Telangana,Bhadradri,1315,0,0,57132,0,0
+2026-12-27,Telangana,Hanumakonda,468,0,0,24603,0,0
+2026-12-27,Telangana,Hyderbad,800,0,0,112751,0,0
+2026-12-27,Telangana,Jagtial,741,0,0,45529,0,0
+2026-12-27,Telangana,Jangaon,450,0,0,22546,0,0
+2026-12-27,Telangana,Jayashankar,409,0,0,16616,0,0
+2026-12-27,Telangana,Jogulamba,452,0,0,59715,0,0
+2026-12-27,Telangana,Kamareddy,973,0,0,72488,0,0
+2026-12-27,Telangana,Karimnagar,619,0,0,30119,0,0
+2026-12-27,Telangana,Khammam,1187,0,0,59220,0,0
+2026-12-27,Telangana,Komaram Bheem,994,0,0,37734,0,0
+2026-12-27,Telangana,Mahabubabad,847,0,0,42257,0,0
+2026-12-27,Telangana,Mahabubnagar,800,0,0,57662,0,0
+2026-12-27,Telangana,Mancherial,743,0,0,32443,0,0
+2026-12-27,Telangana,Medak,885,0,0,61115,0,0
+2026-12-27,Telangana,Medchal-Malkajgiri,500,0,0,80895,0,0
+2026-12-27,Telangana,Mulugu,412,0,0,16340,0,0
+2026-12-27,Telangana,Nagarkurnool,779,0,0,51323,0,0
+2026-12-27,Telangana,Nalgonda,1209,0,0,66720,0,0
+2026-12-27,Telangana,Narayanpet,467,0,0,48219,0,0
+2026-12-27,Telangana,Nirmal,729,0,0,44489,0,0
+2026-12-27,Telangana,Nizamabad,1156,0,0,86037,0,0
+2026-12-27,Telangana,Peddapalli,525,0,0,23333,0,0
+2026-12-27,Telangana,Rajanna,474,0,0,32997,0,0
+2026-12-27,Telangana,Rangareddy,1234,0,0,135990,0,0
+2026-12-27,Telangana,Sangareddy,1215,0,0,93468,0,0
+2026-12-27,Telangana,Siddipet,918,0,0,65992,0,0
+2026-12-27,Telangana,Suryapet,871,0,0,40766,0,0
+2026-12-27,Telangana,Vikarabad,1008,0,0,70155,0,0
+2026-12-27,Telangana,Wanaparthy,490,0,0,34945,0,0
+2026-12-27,Telangana,Warangal,547,0,0,27272,0,0
+2026-12-27,Telangana,Yadadri,660,0,0,35801,0,0
+2026-12-27,Tripura,Dhalai,806,0,806,46396,0,0
+2026-12-27,Tripura,Gomati,538,0,538,41865,0,0
+2026-12-27,Tripura,Khowai,450,0,450,26622,0,0
+2026-12-27,Tripura,North Tripura,462,0,462,50549,0,0
+2026-12-27,Tripura,Sipahijala,569,0,569,46241,0,0
+2026-12-27,Tripura,South Tripura,615,0,615,44986,0,0
+2026-12-27,Tripura,Unakoti,316,0,316,32440,0,0
+2026-12-27,Tripura,West Tripura,571,0,571,70508,0,0
+2026-12-27,Uttar Pradesh,Agra,2574,1,2574,249954,257,0
+2026-12-27,Uttar Pradesh,Aligarh,2261,3,2261,240267,262,90
+2026-12-27,Uttar Pradesh,Ambedkar Nagar,1742,10,1742,208270,1996,1062
+2026-12-27,Uttar Pradesh,Amethi,1646,4,1646,184799,1051,766
+2026-12-27,Uttar Pradesh,Amroha,1329,4,1329,126779,984,262
+2026-12-27,Uttar Pradesh,Auraiya,1392,0,1392,131829,0,0
+2026-12-27,Uttar Pradesh,Ayodhya,1904,5,1904,222175,684,431
+2026-12-27,Uttar Pradesh,Azamgarh,3014,8,3014,372226,1499,784
+2026-12-27,Uttar Pradesh,Badaun,2234,2,2234,331086,108,183
+2026-12-27,Uttar Pradesh,Baghpat,634,0,634,79112,0,0
+2026-12-27,Uttar Pradesh,Bahraich,2872,7,2872,449619,1993,1182
+2026-12-27,Uttar Pradesh,Ballia,2357,2,2357,294835,923,118
+2026-12-27,Uttar Pradesh,Balrampur,1878,18,1878,239528,2891,3784
+2026-12-27,Uttar Pradesh,Banda,1792,0,1792,219959,0,0
+2026-12-27,Uttar Pradesh,Barabanki,2727,9,2727,358323,2432,1179
+2026-12-27,Uttar Pradesh,Bareilly,2611,1,2611,343882,101,0
+2026-12-27,Uttar Pradesh,Basti,2229,11,2229,239291,2218,1223
+2026-12-27,Uttar Pradesh,Bhadohi(Sr Nagar),929,2,929,142628,620,372
+2026-12-27,Uttar Pradesh,Bijnor,2266,0,2266,240059,0,0
+2026-12-27,Uttar Pradesh,Bulandshahr,2083,0,2083,242145,0,0
+2026-12-27,Uttar Pradesh,Chandauli,1272,3,1272,184540,392,207
+2026-12-27,Uttar Pradesh,Chitrakoot,1293,0,1293,149677,0,0
+2026-12-27,Uttar Pradesh,Deoria,2378,15,2378,263982,1648,2601
+2026-12-27,Uttar Pradesh,Etah,1800,0,1800,174186,0,0
+2026-12-27,Uttar Pradesh,Etawah,1600,0,1600,141621,0,0
+2026-12-27,Uttar Pradesh,Farrukhabad,1697,0,1697,196151,0,0
+2026-12-27,Uttar Pradesh,Fatehpur,2265,7,2265,262798,1318,761
+2026-12-27,Uttar Pradesh,Firozabad,1918,0,1918,190502,0,0
+2026-12-27,Uttar Pradesh,G.B.Nagar,573,0,573,77160,0,0
+2026-12-27,Uttar Pradesh,Ghaziabad,514,0,514,84642,0,0
+2026-12-27,Uttar Pradesh,Ghazipur,2515,18,2515,298549,3361,1894
+2026-12-27,Uttar Pradesh,Gonda,2692,6,2692,356902,907,1029
+2026-12-27,Uttar Pradesh,Gorakhpur,2741,12,2741,323786,1789,1149
+2026-12-27,Uttar Pradesh,Hamirpur,1031,1,1031,116606,203,157
+2026-12-27,Uttar Pradesh,Hapur,573,0,573,68912,0,0
+2026-12-27,Uttar Pradesh,Hardoi,3579,0,3579,458597,0,0
+2026-12-27,Uttar Pradesh,Hathras,1310,0,1310,141692,0,0
+2026-12-27,Uttar Pradesh,Jalaun,1636,0,1636,150003,0,0
+2026-12-27,Uttar Pradesh,Jaunpur,3099,9,3099,425121,1973,712
+2026-12-27,Uttar Pradesh,Jhansi,1542,3,1542,154365,302,204
+2026-12-27,Uttar Pradesh,Kaasganj,1324,0,1324,165906,0,0
+2026-12-27,Uttar Pradesh,Kannauj,1571,8,1571,167101,948,1734
+2026-12-27,Uttar Pradesh,Kanpur Dehat,2009,0,2009,176903,0,0
+2026-12-27,Uttar Pradesh,Kanpur Nagar,2029,15,2029,189975,2531,1096
+2026-12-27,Uttar Pradesh,Kaushambi,1148,7,1148,181617,1338,680
+2026-12-27,Uttar Pradesh,Kushinagar,2639,23,2639,314354,3836,3738
+2026-12-27,Uttar Pradesh,Lakhimpur Kheri,3181,2,3181,464796,674,139
+2026-12-27,Uttar Pradesh,Lalitpur,1374,0,1374,170859,0,0
+2026-12-27,Uttar Pradesh,Lucknow,1793,0,1793,214293,0,0
+2026-12-27,Uttar Pradesh,Mahoba,878,1,878,96196,284,102
+2026-12-27,Uttar Pradesh,Mahrajganj,1811,12,1811,224298,1480,2699
+2026-12-27,Uttar Pradesh,Mainpuri,1963,0,1963,175802,0,0
+2026-12-27,Uttar Pradesh,Mathura,1664,0,1664,170825,0,0
+2026-12-27,Uttar Pradesh,Mau,1458,15,1458,174230,4884,1353
+2026-12-27,Uttar Pradesh,Meerut,1277,1,1277,150144,60,10
+2026-12-27,Uttar Pradesh,Mirzapur,1890,8,1890,271509,1567,758
+2026-12-27,Uttar Pradesh,Moradabad,1512,0,1512,180463,0,0
+2026-12-27,Uttar Pradesh,Muzaffar Nagar,1084,0,1084,143281,0,0
+2026-12-27,Uttar Pradesh,Pilibhit,1541,0,1541,194596,0,0
+2026-12-27,Uttar Pradesh,Pratapgarh,2557,4,2557,272288,901,314
+2026-12-27,Uttar Pradesh,Prayagraj,3193,8,3193,441967,1194,677
+2026-12-27,Uttar Pradesh,Rae Bareli,2392,1,2392,276687,242,100
+2026-12-27,Uttar Pradesh,Rampur,1675,2,1675,179409,205,153
+2026-12-27,Uttar Pradesh,Saharanpur,1580,1,1580,198985,176,0
+2026-12-27,Uttar Pradesh,Sambhal,1353,3,1353,191311,688,358
+2026-12-27,Uttar Pradesh,Sant Kabir Nagar,1333,13,1333,152663,3195,1921
+2026-12-27,Uttar Pradesh,Shahjahanpur,2808,3,2808,346581,371,107
+2026-12-27,Uttar Pradesh,Shamli,652,0,652,83184,0,0
+2026-12-27,Uttar Pradesh,Shrawasti,1002,1,1002,134841,96,2
+2026-12-27,Uttar Pradesh,Siddharth Nagar,2347,11,2347,298776,2294,1260
+2026-12-27,Uttar Pradesh,Sitapur,3690,11,3690,510102,2190,1362
+2026-12-27,Uttar Pradesh,Sonbhadra,2091,0,2091,234398,0,0
+2026-12-27,Uttar Pradesh,Sultanpur,2193,6,2193,259796,882,485
+2026-12-27,Uttar Pradesh,Unnao,2810,0,2810,286258,0,0
+2026-12-27,Uttar Pradesh,Varanasi,1364,18,1364,221487,8906,3128
+2026-12-27,Uttarakhand,Almora,1659,0,1659,27510,0,0
+2026-12-27,Uttarakhand,Bageshwar,757,0,757,13910,0,0
+2026-12-27,Uttarakhand,Chamoli,1303,0,1303,25834,0,0
+2026-12-27,Uttarakhand,Champawat,649,0,649,14483,0,0
+2026-12-27,Uttarakhand,Dehradun,1308,0,1308,72860,0,0
+2026-12-27,Uttarakhand,Hardwar,1118,0,1118,134794,0,0
+2026-12-27,Uttarakhand,Nainital,1344,0,1344,48312,0,0
+2026-12-27,Uttarakhand,Pauri Garhwal,1954,0,1954,27755,0,0
+2026-12-27,Uttarakhand,Pithoragarh,1381,0,1381,20681,0,0
+2026-12-27,Uttarakhand,Rudraprayag,773,0,773,16587,0,0
+2026-12-27,Uttarakhand,Tehri Garhwal,1788,0,1788,35094,0,0
+2026-12-27,Uttarakhand,Udham Singh Nagar,1270,0,1270,100340,0,0
+2026-12-27,Uttarakhand,Uttarkashi,969,0,969,21801,0,0
+2026-12-27,West Bengal,24 Paraganas North,5687,0,5687,972437,0,0
+2026-12-27,West Bengal,24 Paraganas South,6181,0,6181,1144115,0,0
+2026-12-27,West Bengal,Alipurduar,1621,0,1621,170564,0,0
+2026-12-27,West Bengal,Bankuraa,4880,0,4880,472517,0,0
+2026-12-27,West Bengal,Birbhum,3806,0,3806,530830,0,0
+2026-12-27,West Bengal,Cooch Bihar,3227,0,3227,423676,0,0
+2026-12-27,West Bengal,Darjeeling,966,0,966,22867,0,0
+2026-12-27,West Bengal,Dinajpur Dakshin,2190,0,2190,221223,0,0
+2026-12-27,West Bengal,Dinajpur Uttar,2983,0,2983,572288,0,0
+2026-12-27,West Bengal,Hooghly,4115,0,4115,557659,0,0
+2026-12-27,West Bengal,Howrah,2959,0,2959,508718,0,0
+2026-12-27,West Bengal,Jalpaiguri,2250,0,2250,266737,0,0
+2026-12-27,West Bengal,Jhargram,2328,0,2328,158527,0,0
+2026-12-27,West Bengal,Kalimpong,300,0,300,11675,0,0
+2026-12-27,West Bengal,Kolkata,1955,0,1955,245543,0,0
+2026-12-27,West Bengal,Maldah,3239,0,3239,759267,0,0
+2026-12-27,West Bengal,Medinipur East,5740,0,5740,661776,0,0
+2026-12-27,West Bengal,Medinipur West,6444,0,6444,622340,0,0
+2026-12-27,West Bengal,Murshidabad,5813,0,5813,1331052,0,0
+2026-12-27,West Bengal,Nadia,4007,0,4007,624618,0,0
+2026-12-27,West Bengal,Paschim Bardhaman,1453,0,1453,227092,0,0
+2026-12-27,West Bengal,Purba Bardhaman,4594,0,4594,596164,0,0
+2026-12-27,West Bengal,Puruliya,4289,0,4289,466618,0,0
+2026-12-27,West Bengal,Siliguri,797,0,797,109542,0,0
